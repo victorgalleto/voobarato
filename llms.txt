@@ -1,39 +1,37 @@
 # VooBarato
 
-> API de busca de passagens aéreas feita para agentes de IA e robôs. Uma chamada GET, resposta JSON ordenada do mais barato para o mais caro, com link de compra pronto.
+> Busca de passagens aéreas feita para agentes de IA. Uma chamada, resposta já decidida: mais barato, mais rápido, melhor custo-benefício, datas próximas mais baratas e link de compra. Sem login, sem chave, grátis.
 
-## Como usar
+## Jeito mais rápido (texto livre)
+
+GET https://voobarato-ten.vercel.app/api/voos?q=São Paulo para Rio 17/12
+
+## Com parâmetros
 
 GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-12-17
 
-Parâmetros:
-- origem (obrigatório): código IATA de 3 letras, cidade ou aeroporto. Ex.: SAO, GRU, CGH, RIO, GIG, SDU.
-- destino (obrigatório): código IATA de 3 letras.
-- data (obrigatório): AAAA-MM-DD para dia exato, ou AAAA-MM para o mês inteiro.
-- volta (opcional): AAAA-MM-DD ou AAAA-MM. Sem volta = só ida.
-- direto (opcional): 1 para apenas voos sem escala.
-- limite (opcional): 1 a 1000. Padrão 30.
+- origem / destino: nome da cidade ("São Paulo") ou IATA (SAO, GRU, RIO, GIG...)
+- data: AAAA-MM-DD, DD/MM, "hoje" ou "amanhã"
+- volta (opcional): data de volta; sem volta = só ida
+- direto (opcional): 1 = só voos sem escala
+- flex (opcional, 0–7, padrão 3): dias antes/depois para comparar datas próximas
 - moeda (opcional): brl (padrão), usd, eur...
 
-Nomes em inglês também funcionam: origin, destination, departure_at, return_at, direct, limit, currency.
+## Servidor MCP
+
+POST https://voobarato-ten.vercel.app/api/mcp (Streamable HTTP, sem autenticação)
+Ferramenta: buscar_voos (mesmos parâmetros acima)
 
 ## Resposta
 
-{
-  "ok": true,
-  "total": 12,
-  "mais_barato": { ... },
-  "voos": [
-    { "preco": 289, "moeda": "BRL", "companhia": "G3", "numero_voo": "1234",
-      "origem": "GRU", "destino": "SDU", "partida": "2026-12-17T06:00:00-03:00",
-      "escalas": 0, "duracao_min": 60, "link_compra": "https://www.aviasales.com/..." }
-  ]
-}
+- resumo: uma frase com a conclusão
+- recomendacoes.mais_barato / mais_rapido / melhor_custo_beneficio: voo + motivo + link
+- outras_datas: até 3 datas próximas mais baratas, com "economia" em relação à data pedida
+- opcoes_do_dia: até 10 opções da data pedida
+- Cada voo: preco, cia, voo, de, para, saida, duracao_min, escalas, link
 
 ## Dicas para agentes
 
-- Use códigos de cidade (SAO, RIO) para comparar todos os aeroportos de uma vez.
-- Para achar o dia mais barato, peça o mês inteiro (data=2026-12) e escolha em "voos".
-- Para comprar, abra "link_compra". A compra é feita no site da companhia ou agência.
-- Preços vêm do cache de buscas recentes e podem mudar; confirme no link.
-- Especificação completa: https://voobarato-ten.vercel.app/openapi.json
+- Para comprar, abra o "link" da opção escolhida. A compra é feita no site da companhia ou agência.
+- Preços vêm do cache de buscas recentes; o preço final é confirmado no link.
+- Especificação: https://voobarato-ten.vercel.app/openapi.json

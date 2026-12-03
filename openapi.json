@@ -2,23 +2,96 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VooBarato API",
-    "version": "1.0.0",
-    "description": "Busca de passagens aéreas para agentes de IA. Resultados ordenados por preço, com link de compra."
+    "version": "2.0.0",
+    "description": "Busca de passagens para agentes de IA. Resposta já decidida (mais barato, mais rápido, melhor custo-benefício), datas próximas e link de compra."
   },
-  "servers": [{ "url": "https://voobarato-ten.vercel.app" }],
+  "servers": [
+    {
+      "url": "https://voobarato-ten.vercel.app"
+    }
+  ],
   "paths": {
     "/api/voos": {
       "get": {
         "operationId": "buscarVoos",
         "summary": "Busca os voos mais baratos entre duas cidades ou aeroportos",
         "parameters": [
-          { "name": "origem", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z]{3}$" }, "description": "IATA de origem (cidade ou aeroporto), ex.: GRU" },
-          { "name": "destino", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z]{3}$" }, "description": "IATA de destino, ex.: RIO" },
-          { "name": "data", "in": "query", "required": true, "schema": { "type": "string" }, "description": "AAAA-MM-DD (dia) ou AAAA-MM (mês inteiro)" },
-          { "name": "volta", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Data de volta. Omitir para só ida." },
-          { "name": "direto", "in": "query", "required": false, "schema": { "type": "string", "enum": ["1", "0"] }, "description": "1 = apenas voos diretos" },
-          { "name": "limite", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 30 } },
-          { "name": "moeda", "in": "query", "required": false, "schema": { "type": "string", "default": "brl" } }
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Texto livre, ex.: 'São Paulo para Rio 17/12'. Alternativa a origem/destino/data."
+          },
+          {
+            "name": "origem",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cidade ou IATA, ex.: 'São Paulo' ou 'GRU'"
+          },
+          {
+            "name": "destino",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Cidade ou IATA, ex.: 'Rio' ou 'RIO'"
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'"
+          },
+          {
+            "name": "volta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "0"
+              ]
+            }
+          },
+          {
+            "name": "flex",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7,
+              "default": 3
+            }
+          },
+          {
+            "name": "moeda",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "brl"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -28,17 +101,49 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "ok": { "type": "boolean" },
-                    "total": { "type": "integer" },
-                    "mais_barato": { "$ref": "#/components/schemas/Voo" },
-                    "voos": { "type": "array", "items": { "$ref": "#/components/schemas/Voo" } },
-                    "aviso": { "type": "string" }
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "resumo": {
+                      "type": "string"
+                    },
+                    "recomendacoes": {
+                      "type": "object",
+                      "properties": {
+                        "mais_barato": {
+                          "$ref": "#/components/schemas/Voo"
+                        },
+                        "mais_rapido": {
+                          "$ref": "#/components/schemas/Voo"
+                        },
+                        "melhor_custo_beneficio": {
+                          "$ref": "#/components/schemas/Voo"
+                        }
+                      }
+                    },
+                    "outras_datas": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Voo"
+                      }
+                    },
+                    "opcoes_do_dia": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Voo"
+                      }
+                    },
+                    "fonte": {
+                      "type": "string"
+                    }
                   }
                 }
               }
             }
           },
-          "400": { "description": "Parâmetro inválido; o campo 'dica' explica como corrigir" }
+          "400": {
+            "description": "Parâmetro inválido; o campo 'dica' explica como corrigir"
+          }
         }
       }
     }
@@ -48,17 +153,39 @@
       "Voo": {
         "type": "object",
         "properties": {
-          "preco": { "type": "number" },
-          "moeda": { "type": "string" },
-          "companhia": { "type": "string", "description": "Código IATA da companhia" },
-          "numero_voo": { "type": "string" },
-          "origem": { "type": "string" },
-          "destino": { "type": "string" },
-          "partida": { "type": "string", "format": "date-time" },
-          "volta": { "type": ["string", "null"] },
-          "escalas": { "type": "integer" },
-          "duracao_min": { "type": ["integer", "null"] },
-          "link_compra": { "type": "string", "format": "uri" }
+          "preco": {
+            "type": "number"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "cia": {
+            "type": "string"
+          },
+          "voo": {
+            "type": "string"
+          },
+          "de": {
+            "type": "string"
+          },
+          "para": {
+            "type": "string"
+          },
+          "saida": {
+            "type": "string"
+          },
+          "duracao_min": {
+            "type": "integer"
+          },
+          "escalas": {
+            "type": "integer"
+          },
+          "link": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          }
         }
       }
     }
