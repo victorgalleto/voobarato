@@ -1,6 +1,7 @@
 // Servidor MCP (Streamable HTTP, sem estado) em POST /api/mcp
 // Agentes (Claude, ChatGPT, etc.) adicionam https://voobarato-ten.vercel.app/api/mcp como conector.
 const { buscar, ErroBusca } = require("./_busca");
+const { identificar, registrar } = require("./_agente");
 
 const FERRAMENTA = {
   name: "buscar_voos",
@@ -32,7 +33,7 @@ function rpcErro(id, code, message) {
   return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
 }
 
-async function tratar(msg) {
+async function tratar(msg, quem) {
   const { id, method, params } = msg || {};
   if (method === "initialize")
     return rpc(id, {
@@ -47,9 +48,11 @@ async function tratar(msg) {
     if (!params || params.name !== "buscar_voos") return rpcErro(id, -32602, "Ferramenta desconhecida.");
     try {
       const r = await buscar(params.arguments || {}, process.env.TRAVELPAYOUTS_TOKEN);
+      registrar(quem, r.consulta, r);
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: false });
     } catch (e) {
-      const erro = { ok: false, erro: e.message, dica: e instanceof ErroBusca ? e.dica : undefined };
+      registrar(quem, params.arguments || {}, { ok: false });
+      const erro ={ ok: false, erro: e.message, dica: e instanceof ErroBusca ? e.dica : undefined };
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(erro) }], isError: true });
     }
   }
@@ -71,11 +74,12 @@ module.exports = async (req, res) => {
     try { corpo = JSON.parse(corpo); } catch { return res.status(400).json(rpcErro(null, -32700, "JSON inválido.")); }
   }
 
+  const quem = identificar(req, "mcp");
   if (Array.isArray(corpo)) {
-    const respostas = (await Promise.all(corpo.map(tratar))).filter(Boolean);
+    const respostas = (await Promise.all(corpo.map((m) => tratar(m, quem)))).filter(Boolean);
     return respostas.length ? res.status(200).json(respostas) : res.status(202).end();
   }
-  const resposta = await tratar(corpo);
+  const resposta = await tratar(corpo, quem);
   if (!resposta) return res.status(202).end();
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(200).json(resposta);

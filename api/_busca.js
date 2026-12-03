@@ -192,6 +192,12 @@ async function buscar(entrada, token) {
   return {
     ok: true,
     resumo,
+    oferta: {
+      tipo_preco: "estimado",
+      consultado_em: new Date().toISOString(),
+      revalidar_antes_de_comprar: true,
+      como_comprar: "Abra o 'link' da opção escolhida; o preço final é confirmado no vendedor antes do pagamento.",
+    },
     consulta: { origem: o.codigo, destino: d.codigo, data: dataISO, volta: voltaISO, direto, flex_dias: flex, moeda: moeda.toUpperCase() },
     recomendacoes,
     outras_datas: outrasDatas,
