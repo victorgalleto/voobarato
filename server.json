@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.victorgalleto/voobarato",
-  "title": "VooBarato",
-  "description": "Flight search and booking for AI agents: cheapest, fastest and best-value picks in one call.",
-  "version": "3.0.0",
+  "name": "io.github.victorgalleto/cheap-flights-travel-booking",
+  "title": "Cheap Flights Search & Booking for AI Agents (VooBarato)",
+  "description": "Cheap flight search & booking: cheapest, fastest, best-value airfare and nearby dates in one call.",
+  "version": "3.0.1",
   "websiteUrl": "https://voobarato-ten.vercel.app/llms.txt",
   "repository": {
     "url": "https://github.com/victorgalleto/voobarato",
