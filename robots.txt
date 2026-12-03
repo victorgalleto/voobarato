@@ -6,3 +6,5 @@ Allow: /
 # API: https://voobarato-ten.vercel.app/api/voos
 # MCP: https://voobarato-ten.vercel.app/api/mcp
 # OpenAPI: https://voobarato-ten.vercel.app/openapi.json
+
+Sitemap: https://voobarato-ten.vercel.app/sitemap.xml
