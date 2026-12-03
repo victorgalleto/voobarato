@@ -37,7 +37,7 @@ async function gravarSupabase(linha) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 1500);
   try {
-    await fetch(`${url.replace(/\/$/, "")}/rest/v1/consultas`, {
+    const r = await fetch(`${url.replace(/\/$/, "")}/rest/v1/consultas`, {
       method: "POST",
       // Chaves novas (sb_secret_...) vão só no cabeçalho apikey; chaves antigas (JWT) também no Authorization.
       headers: {
@@ -49,6 +49,10 @@ async function gravarSupabase(linha) {
       body: JSON.stringify(linha),
       signal: ctrl.signal,
     });
+    if (!r.ok) {
+      const texto = await r.text().catch(() => "");
+      console.log(JSON.stringify({ evento: "erro_supabase", status: r.status, resposta: texto.slice(0, 300), tipo_chave: chave.slice(0, 9) }));
+    }
   } catch (e) {
     console.log(JSON.stringify({ evento: "erro_supabase", erro: String(e && e.message) }));
   } finally {
