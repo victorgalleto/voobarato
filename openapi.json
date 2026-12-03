@@ -1,0 +1,66 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VooBarato API",
+    "version": "1.0.0",
+    "description": "Busca de passagens aéreas para agentes de IA. Resultados ordenados por preço, com link de compra."
+  },
+  "servers": [{ "url": "https://voobarato-ten.vercel.app" }],
+  "paths": {
+    "/api/voos": {
+      "get": {
+        "operationId": "buscarVoos",
+        "summary": "Busca os voos mais baratos entre duas cidades ou aeroportos",
+        "parameters": [
+          { "name": "origem", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z]{3}$" }, "description": "IATA de origem (cidade ou aeroporto), ex.: GRU" },
+          { "name": "destino", "in": "query", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z]{3}$" }, "description": "IATA de destino, ex.: RIO" },
+          { "name": "data", "in": "query", "required": true, "schema": { "type": "string" }, "description": "AAAA-MM-DD (dia) ou AAAA-MM (mês inteiro)" },
+          { "name": "volta", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Data de volta. Omitir para só ida." },
+          { "name": "direto", "in": "query", "required": false, "schema": { "type": "string", "enum": ["1", "0"] }, "description": "1 = apenas voos diretos" },
+          { "name": "limite", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 30 } },
+          { "name": "moeda", "in": "query", "required": false, "schema": { "type": "string", "default": "brl" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de voos do mais barato ao mais caro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "total": { "type": "integer" },
+                    "mais_barato": { "$ref": "#/components/schemas/Voo" },
+                    "voos": { "type": "array", "items": { "$ref": "#/components/schemas/Voo" } },
+                    "aviso": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Parâmetro inválido; o campo 'dica' explica como corrigir" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Voo": {
+        "type": "object",
+        "properties": {
+          "preco": { "type": "number" },
+          "moeda": { "type": "string" },
+          "companhia": { "type": "string", "description": "Código IATA da companhia" },
+          "numero_voo": { "type": "string" },
+          "origem": { "type": "string" },
+          "destino": { "type": "string" },
+          "partida": { "type": "string", "format": "date-time" },
+          "volta": { "type": ["string", "null"] },
+          "escalas": { "type": "integer" },
+          "duracao_min": { "type": ["integer", "null"] },
+          "link_compra": { "type": "string", "format": "uri" }
+        }
+      }
+    }
+  }
+}

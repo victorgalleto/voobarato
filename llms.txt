@@ -1,0 +1,39 @@
+# VooBarato
+
+> API de busca de passagens aéreas feita para agentes de IA e robôs. Uma chamada GET, resposta JSON ordenada do mais barato para o mais caro, com link de compra pronto.
+
+## Como usar
+
+GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-12-17
+
+Parâmetros:
+- origem (obrigatório): código IATA de 3 letras, cidade ou aeroporto. Ex.: SAO, GRU, CGH, RIO, GIG, SDU.
+- destino (obrigatório): código IATA de 3 letras.
+- data (obrigatório): AAAA-MM-DD para dia exato, ou AAAA-MM para o mês inteiro.
+- volta (opcional): AAAA-MM-DD ou AAAA-MM. Sem volta = só ida.
+- direto (opcional): 1 para apenas voos sem escala.
+- limite (opcional): 1 a 1000. Padrão 30.
+- moeda (opcional): brl (padrão), usd, eur...
+
+Nomes em inglês também funcionam: origin, destination, departure_at, return_at, direct, limit, currency.
+
+## Resposta
+
+{
+  "ok": true,
+  "total": 12,
+  "mais_barato": { ... },
+  "voos": [
+    { "preco": 289, "moeda": "BRL", "companhia": "G3", "numero_voo": "1234",
+      "origem": "GRU", "destino": "SDU", "partida": "2026-12-17T06:00:00-03:00",
+      "escalas": 0, "duracao_min": 60, "link_compra": "https://www.aviasales.com/..." }
+  ]
+}
+
+## Dicas para agentes
+
+- Use códigos de cidade (SAO, RIO) para comparar todos os aeroportos de uma vez.
+- Para achar o dia mais barato, peça o mês inteiro (data=2026-12) e escolha em "voos".
+- Para comprar, abra "link_compra". A compra é feita no site da companhia ou agência.
+- Preços vêm do cache de buscas recentes e podem mudar; confirme no link.
+- Especificação completa: https://voobarato-ten.vercel.app/openapi.json
