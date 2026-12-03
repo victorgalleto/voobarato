@@ -6,6 +6,12 @@
 - **REST API:** `https://voobarato-ten.vercel.app/api/voos`
 - **Agent manual:** [`/llms.txt`](https://voobarato-ten.vercel.app/llms.txt) · **OpenAPI:** [`/openapi.json`](https://voobarato-ten.vercel.app/openapi.json)
 
+## Try it on Glama
+
+[![VooBarato MCP connector](https://glama.ai/mcp/connectors/io.github.victorgalleto/voobarato/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.victorgalleto/voobarato)
+
+On the [Glama listing](https://glama.ai/mcp/connectors/io.github.victorgalleto/voobarato) you can browse the tools, check the quality score and test the server online before connecting it.
+
 ## Why agents use it
 
 | What agents need | What VooBarato returns |
