@@ -39,9 +39,10 @@ async function gravarSupabase(linha) {
   try {
     await fetch(`${url.replace(/\/$/, "")}/rest/v1/consultas`, {
       method: "POST",
+      // Chaves novas (sb_secret_...) vão só no cabeçalho apikey; chaves antigas (JWT) também no Authorization.
       headers: {
         apikey: chave,
-        Authorization: `Bearer ${chave}`,
+        ...(chave.startsWith("sb_") ? {} : { Authorization: `Bearer ${chave}` }),
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
