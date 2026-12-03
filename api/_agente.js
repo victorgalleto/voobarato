@@ -1,6 +1,6 @@
-// Identifica quem está chamando (agente de IA, robô ou humano) e registra no log do Vercel.
+// Identifica quem está chamando (agente de IA, robô ou humano), registra no log do Vercel
+// e grava de forma permanente no Supabase (tabela "consultas"), se configurado.
 // Web Bot Auth: agentes assinados enviam os cabeçalhos Signature, Signature-Input e Signature-Agent.
-// Aqui registramos a presença da assinatura; a verificação criptográfica entra numa próxima versão.
 
 const AGENTES_CONHECIDOS = [
   ["Claude", /claude|anthropic/i],
@@ -9,6 +9,7 @@ const AGENTES_CONHECIDOS = [
   ["Perplexity", /perplexity/i],
   ["Kernel", /kernel/i],
   ["Copilot", /copilot|bingbot/i],
+  ["Cursor", /cursor/i],
 ];
 
 function identificar(req, canal) {
@@ -17,28 +18,64 @@ function identificar(req, canal) {
   const signatureAgent = h["signature-agent"] || null;
   const assinado = Boolean(h["signature"] && h["signature-input"]);
   const nome = (AGENTES_CONHECIDOS.find(([, re]) => re.test(ua) || re.test(String(signatureAgent || ""))) || [])[0];
-  const tipo = assinado || nome ? "agente" : /bot|crawler|spider|python|curl|node|axios|fetch|go-http|java/i.test(ua) ? "robo" : "humano_ou_desconhecido";
+  const tipo = assinado || nome ? "agente" : /bot|crawler|spider|python|curl|node|axios|fetch|go-http|java|undici|mcp/i.test(ua) ? "robo" : "humano_ou_desconhecido";
   return {
     canal,
     tipo,
     agente: nome || null,
     web_bot_auth: assinado ? { assinado: true, signature_agent: signatureAgent, verificado: false } : null,
-    user_agent: ua.slice(0, 200),
+    user_agent: ua.slice(0, 300),
+    pais: h["x-vercel-ip-country"] || null,
+    cidade: h["x-vercel-ip-city"] ? decodeURIComponent(h["x-vercel-ip-city"]) : null,
   };
 }
 
-function registrar(info, consulta, resultado) {
-  // Uma linha JSON por chamada: vira o painel de "tráfego de robôs" nos logs do Vercel.
-  console.log(
-    JSON.stringify({
-      evento: "consulta",
-      em: new Date().toISOString(),
-      ...info,
-      consulta,
-      ok: resultado && resultado.ok,
-      opcoes: resultado && resultado.opcoes_do_dia ? resultado.opcoes_do_dia.length : 0,
-    })
-  );
+async function gravarSupabase(linha) {
+  const url = process.env.SUPABASE_URL;
+  const chave = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !chave) return;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 1500);
+  try {
+    await fetch(`${url.replace(/\/$/, "")}/rest/v1/consultas`, {
+      method: "POST",
+      headers: {
+        apikey: chave,
+        Authorization: `Bearer ${chave}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(linha),
+      signal: ctrl.signal,
+    });
+  } catch (e) {
+    console.log(JSON.stringify({ evento: "erro_supabase", erro: String(e && e.message) }));
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function registrar(info, consulta, resultado, evento = "consulta") {
+  const c = consulta || {};
+  const linha = {
+    evento,
+    canal: info.canal,
+    ferramenta: info.ferramenta || null,
+    tipo: info.tipo,
+    agente: info.agente,
+    user_agent: info.user_agent,
+    web_bot_auth: !!info.web_bot_auth,
+    pais: info.pais,
+    cidade: info.cidade,
+    origem: c.origem || null,
+    destino: c.destino || null,
+    data: c.data || null,
+    ok: !!(resultado && resultado.ok),
+    opcoes: resultado && Array.isArray(resultado.opcoes_do_dia) ? resultado.opcoes_do_dia.length : resultado && Array.isArray(resultado.ofertas) ? resultado.ofertas.length : 0,
+    resumo: (resultado && resultado.resumo) || c.resumo || null,
+  };
+  console.log(JSON.stringify({ ...linha, em: new Date().toISOString() }));
+  await gravarSupabase(linha);
 }
 
 module.exports = { identificar, registrar };

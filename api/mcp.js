@@ -98,7 +98,9 @@ function rpcErro(id, code, message) {
 
 async function tratar(msg, quem) {
   const { id, method, params } = msg || {};
-  if (method === "initialize")
+  if (method === "initialize") {
+    const cli = (params && params.clientInfo) || {};
+    await registrar({ ...quem, ferramenta: `${cli.name || "?"} ${cli.version || ""}`.trim() }, {}, { ok: true }, "conexao");
     return rpc(id, {
       protocolVersion: (params && params.protocolVersion) || "2025-06-18",
       capabilities: { tools: { listChanged: false } },
@@ -107,6 +109,7 @@ async function tratar(msg, quem) {
         "buscar_voos: broad flight search with booking links. buscar_ofertas_reservaveis + reservar_voo: direct booking " +
         "without a website. Always confirm price and details with the traveler before reservar_voo.",
     });
+  }
   if (method === "ping") return rpc(id, {});
   if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA, FERRAMENTA_OFERTAS, FERRAMENTA_RESERVA] });
   if (method === "tools/call") {
@@ -114,10 +117,11 @@ async function tratar(msg, quem) {
     if (!executar) return rpcErro(id, -32602, "Ferramenta desconhecida.");
     try {
       const r = await executar(params.arguments || {});
-      registrar({ ...quem, ferramenta: params.name }, r.consulta || { resumo: r.resumo }, r);
+      await registrar({ ...quem, ferramenta: params.name }, r.consulta || { resumo: r.resumo }, r, params.name === "reservar_voo" ? "reserva" : "consulta");
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: false });
     } catch (e) {
-      registrar(quem, params.arguments || {}, { ok: false });
+      const a = params.arguments || {};
+      await registrar({ ...quem, ferramenta: params.name }, { origem: a.origem, destino: a.destino, data: a.data, resumo: a.q }, { ok: false, resumo: e.message }, params.name === "reservar_voo" ? "reserva" : "consulta");
       const erro = { ok: false, erro: e.message, dica: e.dica };
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(erro) }], isError: true });
     }

@@ -23,12 +23,12 @@ module.exports = async (req, res) => {
       },
       process.env.TRAVELPAYOUTS_TOKEN
     );
-    registrar(quem, resultado.consulta, resultado);
+    await registrar(quem, resultado.consulta, resultado);
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
     res.setHeader("Vary", "Signature-Agent");
     res.status(200).json({ ...resultado, voce: { tipo: quem.tipo, agente: quem.agente, web_bot_auth: !!quem.web_bot_auth } });
   } catch (e) {
-    registrar(quem, q, { ok: false });
+    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data, resumo: q.q }, { ok: false, resumo: e.message });
     const status = e instanceof ErroBusca ? e.status : 500;
     res.status(status).json({ ok: false, erro: e.message, dica: e.dica });
   }

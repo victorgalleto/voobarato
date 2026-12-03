@@ -15,10 +15,10 @@ module.exports = async (req, res) => {
   if (typeof corpo === "string") { try { corpo = JSON.parse(corpo); } catch { corpo = {}; } }
   try {
     const r = await reservar(corpo || {});
-    console.log(JSON.stringify({ evento: "reserva", em: new Date().toISOString(), ...quem, modo: r.modo, codigo: r.codigo_reserva, preco: r.preco, moeda: r.moeda }));
+    await registrar(quem, { resumo: `${r.modo} ${r.codigo_reserva} ${r.moeda} ${r.preco}` }, r, "reserva");
     res.status(200).json(r);
   } catch (e) {
-    registrar(quem, { oferta_id: corpo && corpo.oferta_id }, { ok: false });
+    await registrar(quem, {}, { ok: false, resumo: e.message }, "reserva");
     res.status(e instanceof ErroDuffel ? e.status : 500).json({ ok: false, erro: e.message, dica: e.dica });
   }
 };
