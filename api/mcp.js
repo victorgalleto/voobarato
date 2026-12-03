@@ -5,22 +5,22 @@ const { identificar, registrar } = require("./_agente");
 
 const FERRAMENTA = {
   name: "buscar_voos",
-  title: "Buscar passagens aéreas",
+  title: "Search cheap flights (VooBarato)",
   description:
-    "Busca passagens aéreas e devolve já decidido: mais barato, mais rápido e melhor custo-benefício na data pedida, " +
-    "as datas próximas mais baratas e o link de compra de cada opção. Aceita nome de cidade ou código IATA. " +
-    "Use 'q' com texto livre (ex.: 'São Paulo para Rio 17/12') OU origem/destino/data.",
+    "Flight search built for AI agents. Returns a decision-ready answer: cheapest, fastest and best-value flight on the requested date, " +
+    "cheaper nearby dates, and a booking link for each option. Accepts city names or IATA codes. " +
+    "Use 'q' for free text (e.g. 'London to New York 20/12') OR origem (origin) / destino (destination) / data (date YYYY-MM-DD).",
   inputSchema: {
     type: "object",
     properties: {
-      q: { type: "string", description: "Pedido em texto livre, ex.: 'São Paulo para Rio 17/12'" },
-      origem: { type: "string", description: "Cidade ou IATA de origem, ex.: 'São Paulo' ou 'GRU'" },
-      destino: { type: "string", description: "Cidade ou IATA de destino, ex.: 'Rio de Janeiro' ou 'RIO'" },
-      data: { type: "string", description: "Data de ida: AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'" },
-      volta: { type: "string", description: "Data de volta (opcional). Omitir para só ida." },
-      direto: { type: "boolean", description: "true = só voos sem escala" },
-      flex: { type: "integer", minimum: 0, maximum: 7, description: "Dias de flexibilidade para comparar datas próximas (padrão 3)" },
-      moeda: { type: "string", description: "Moeda, padrão 'brl'" },
+      q: { type: "string", description: "Free-text request, e.g. 'London to New York 20/12' or 'São Paulo para Rio 17/12'" },
+      origem: { type: "string", description: "Origin city or IATA code, e.g. 'London' or 'LHR'" },
+      destino: { type: "string", description: "Destination city or IATA code, e.g. 'New York' or 'NYC'" },
+      data: { type: "string", description: "Departure date: YYYY-MM-DD, DD/MM, 'today' or 'tomorrow'" },
+      volta: { type: "string", description: "Return date (optional). Omit for one-way." },
+      direto: { type: "boolean", description: "true = non-stop only" },
+      flex: { type: "integer", minimum: 0, maximum: 7, description: "Days before/after to compare nearby dates (default 3)" },
+      moeda: { type: "string", description: "Currency, default 'brl' (e.g. 'usd', 'eur')" },
     },
   },
   annotations: { readOnlyHint: true, openWorldHint: true },
@@ -30,15 +30,15 @@ const { buscarOfertas, reservar } = require("./_duffel");
 
 const FERRAMENTA_OFERTAS = {
   name: "buscar_ofertas_reservaveis",
-  title: "Buscar ofertas reserváveis (tempo real)",
+  title: "Search bookable flight offers (real time)",
   description:
-    "Busca ofertas de voo em tempo real que podem ser compradas direto por aqui, sem abrir site. " +
-    "Cada oferta traz oferta_id, preço, validade (valida_ate) e condições. Devolve passageiros_ids para usar em reservar_voo.",
+    "Real-time flight offers that can be booked directly through this server, no website needed. " +
+    "Each offer has oferta_id (offer id), preco (price), valida_ate (expires at) and refund/change conditions. Returns passageiros_ids (passenger ids) for reservar_voo.",
   inputSchema: {
     type: "object",
     properties: {
-      origem: { type: "string", description: "IATA de origem, ex.: LHR" },
-      destino: { type: "string", description: "IATA de destino, ex.: JFK" },
+      origem: { type: "string", description: "Origin IATA, e.g. LHR" },
+      destino: { type: "string", description: "Destination IATA, e.g. JFK" },
       data: { type: "string", description: "AAAA-MM-DD" },
       adultos: { type: "integer", minimum: 1, maximum: 9 },
       direto: { type: "boolean" },
@@ -51,10 +51,10 @@ const FERRAMENTA_OFERTAS = {
 
 const FERRAMENTA_RESERVA = {
   name: "reservar_voo",
-  title: "Reservar e emitir passagem",
+  title: "Book and issue a flight ticket",
   description:
-    "Revalida o preço e emite a passagem da oferta escolhida. Devolve o código de reserva da companhia. " +
-    "Confirme com o viajante oferta, preço e dados antes de chamar: esta ação cria uma compra.",
+    "Re-validates the price and issues the ticket for the chosen offer. Returns the airline booking reference (PNR). " +
+    "Confirm offer, price and passenger details with the traveler before calling: this creates a purchase.",
   inputSchema: {
     type: "object",
     properties: {
@@ -64,13 +64,13 @@ const FERRAMENTA_RESERVA = {
         items: {
           type: "object",
           properties: {
-            id: { type: "string", description: "Um dos passageiros_ids da busca" },
+            id: { type: "string", description: "One of passageiros_ids from the search" },
             nome: { type: "string" },
             sobrenome: { type: "string" },
             nascimento: { type: "string", description: "AAAA-MM-DD" },
             genero: { type: "string", enum: ["m", "f"] },
             email: { type: "string" },
-            telefone: { type: "string", description: "Formato internacional, ex.: +5511999999999" },
+            telefone: { type: "string", description: "International format, e.g. +14155550100" },
           },
           required: ["id", "nome", "sobrenome", "nascimento", "genero", "email", "telefone"],
         },
@@ -102,8 +102,8 @@ async function tratar(msg, quem) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "voobarato", title: "VooBarato", version: "3.0.0" },
       instructions:
-        "buscar_voos: pesquisa ampla com link de compra. buscar_ofertas_reservaveis + reservar_voo: compra direta, " +
-        "sem abrir site. Sempre confirme preço e dados com o viajante antes de reservar_voo.",
+        "buscar_voos: broad flight search with booking links. buscar_ofertas_reservaveis + reservar_voo: direct booking " +
+        "without a website. Always confirm price and details with the traveler before reservar_voo.",
     });
   if (method === "ping") return rpc(id, {});
   if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA, FERRAMENTA_OFERTAS, FERRAMENTA_RESERVA] });
