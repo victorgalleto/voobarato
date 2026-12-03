@@ -52,3 +52,7 @@ O campo "oferta" traz tipo_preco ("estimado"), consultado_em e revalidar_antes_d
 - Para comprar, abra o "link" da opção escolhida. A compra é feita no site da companhia ou agência.
 - Preços vêm do cache de buscas recentes; o preço final é confirmado no link.
 - Especificação: https://voobarato-ten.vercel.app/openapi.json
+
+## Transparência
+
+Cada conexão, busca e reserva é registrada (data, país, tipo de cliente) para medir o uso por agentes. Dados de passageiros não são gravados no registro.
