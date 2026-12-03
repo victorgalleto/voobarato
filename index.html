@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VooBarato — Compare passagens aéreas</title>
+  <meta name="description" content="Compare preços de passagens aéreas de várias companhias e agências em um só lugar.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1a2433;
+      background: #f4f7fb;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0b5cff, #00a3ff);
+      color: #fff;
+      padding: 56px 20px 120px;
+      text-align: center;
+    }
+    .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 36px; }
+    .logo span { opacity: .8; }
+    h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin-bottom: 12px; }
+    header p { font-size: 18px; opacity: .92; }
+    .busca {
+      max-width: 960px;
+      margin: -80px auto 0;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 40px rgba(11, 40, 90, .15);
+      min-height: 160px;
+    }
+    .aviso {
+      border: 2px dashed #b8c6dc;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      color: #5a6b85;
+    }
+    .vantagens {
+      max-width: 960px;
+      margin: 56px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card { background: #fff; border-radius: 14px; padding: 24px; }
+    .card h3 { margin-bottom: 6px; font-size: 18px; }
+    .card p { color: #5a6b85; font-size: 15px; }
+    footer { text-align: center; padding: 32px 20px; color: #7a8aa3; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">✈ Voo<span>Barato</span></div>
+    <h1>Encontre a passagem aérea mais barata</h1>
+    <p>Comparamos preços de várias companhias e agências para você.</p>
+  </header>
+
+  <section class="busca">
+    <!-- COLE AQUI O CÓDIGO DO FORMULÁRIO DE BUSCA DA TRAVELPAYOUTS -->
+    <div class="aviso">
+      O formulário de busca de passagens vai aparecer aqui.
+    </div>
+    <!-- FIM DO CÓDIGO DA TRAVELPAYOUTS -->
+  </section>
+
+  <section class="vantagens">
+    <div class="card">
+      <h3>🔎 Compare tudo</h3>
+      <p>Veja os preços de dezenas de companhias e agências numa única busca.</p>
+    </div>
+    <div class="card">
+      <h3>💸 Sem taxa extra</h3>
+      <p>Você não paga nada a mais por usar o nosso site.</p>
+    </div>
+    <div class="card">
+      <h3>🔒 Compra segura</h3>
+      <p>A compra é feita direto no site da companhia ou agência escolhida.</p>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 VooBarato · Comparador de passagens. Não vendemos passagens diretamente.
+  </footer>
+
+</body>
+</html>
