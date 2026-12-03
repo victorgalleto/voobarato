@@ -17,10 +17,19 @@ GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-1
 - flex (opcional, 0–7, padrão 3): dias antes/depois para comparar datas próximas
 - moeda (opcional): brl (padrão), usd, eur...
 
+## Compra direta (sem abrir site)
+
+1. GET https://voobarato-ten.vercel.app/api/ofertas?origem=LHR&destino=JFK&data=2026-12-20&adultos=1
+   Ofertas em tempo real com oferta_id, preço, valida_ate, reembolsavel/alteravel e passageiros_ids.
+2. POST https://voobarato-ten.vercel.app/api/reservar
+   {"oferta_id":"off_...","passageiros":[{"id":"pas_...","nome":"Ana","sobrenome":"Silva","nascimento":"1990-05-10","genero":"f","email":"ana@exemplo.com","telefone":"+5511999999999"}]}
+   Revalida o preço e emite a passagem. Devolve codigo_reserva.
+Confirme preço e dados com o viajante antes de reservar.
+
 ## Servidor MCP
 
 POST https://voobarato-ten.vercel.app/api/mcp (Streamable HTTP, sem autenticação)
-Ferramenta: buscar_voos (mesmos parâmetros acima)
+Ferramentas: buscar_voos (pesquisa ampla com link), buscar_ofertas_reservaveis e reservar_voo (compra direta)
 
 ## Resposta
 
