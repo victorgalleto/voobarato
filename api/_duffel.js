@@ -1,0 +1,144 @@
+// Integração com a Duffel: ofertas reserváveis e emissão de passagem.
+// Segurança: só funciona com token de TESTE, a menos que PERMITIR_VENDA_REAL=1 esteja configurado.
+
+const BASE = "https://api.duffel.com";
+
+class ErroDuffel extends Error {
+  constructor(status, mensagem, dica) {
+    super(mensagem);
+    this.status = status;
+    this.dica = dica;
+  }
+}
+
+function token() {
+  const t = process.env.DUFFEL_TOKEN;
+  if (!t) throw new ErroDuffel(500, "Reserva indisponível: servidor sem token da Duffel.");
+  const teste = t.startsWith("duffel_test_");
+  if (!teste && process.env.PERMITIR_VENDA_REAL !== "1")
+    throw new ErroDuffel(403, "Venda real ainda não liberada neste servidor.");
+  return { t, teste };
+}
+
+async function chamar(metodo, caminho, corpo) {
+  const { t } = token();
+  const r = await fetch(BASE + caminho, {
+    method: metodo,
+    headers: {
+      Authorization: `Bearer ${t}`,
+      "Duffel-Version": "v2",
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: corpo ? JSON.stringify({ data: corpo }) : undefined,
+  });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = (json.errors && json.errors[0]) || {};
+    throw new ErroDuffel(r.status >= 500 ? 502 : 400, e.message || "Erro no fornecedor.", e.title || e.code);
+  }
+  return json.data;
+}
+
+function margem(valor) {
+  const pct = parseFloat(process.env.MARGEM_PERCENTUAL || "0");
+  return Math.round(valor * (1 + pct / 100) * 100) / 100;
+}
+
+function resumirOferta(o) {
+  const ida = o.slices[0];
+  const seg = ida.segments;
+  const custo = parseFloat(o.total_amount);
+  return {
+    oferta_id: o.id,
+    preco: margem(custo),
+    moeda: o.total_currency,
+    cia: o.owner && o.owner.iata_code,
+    cia_nome: o.owner && o.owner.name,
+    de: seg[0].origin.iata_code,
+    para: seg[seg.length - 1].destination.iata_code,
+    saida: seg[0].departing_at,
+    chegada: seg[seg.length - 1].arriving_at,
+    duracao: ida.duration,
+    escalas: seg.length - 1,
+    voos: seg.map((s) => `${s.marketing_carrier.iata_code}${s.marketing_carrier_flight_number}`),
+    valida_ate: o.expires_at,
+    reembolsavel: !!(o.conditions && o.conditions.refund_before_departure && o.conditions.refund_before_departure.allowed),
+    alteravel: !!(o.conditions && o.conditions.change_before_departure && o.conditions.change_before_departure.allowed),
+  };
+}
+
+// Busca ofertas reserváveis em tempo real.
+async function buscarOfertas({ origem, destino, data, adultos = 1, direto = false, limite = 5 }) {
+  if (!/^[A-Za-z]{3}$/.test(origem || "") || !/^[A-Za-z]{3}$/.test(destino || ""))
+    throw new ErroDuffel(400, "origem e destino devem ser IATA de 3 letras.", "Ex.: LHR, JFK, GRU.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) throw new ErroDuffel(400, "data inválida.", "Use AAAA-MM-DD.");
+  const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
+
+  const req = await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
+    slices: [{ origin: origem.toUpperCase(), destination: destino.toUpperCase(), departure_date: data }],
+    passengers: Array.from({ length: n }, () => ({ type: "adult" })),
+    cabin_class: "economy",
+    ...(direto ? { max_connections: 0 } : {}),
+  });
+
+  const ofertas = (req.offers || [])
+    .sort((a, b) => parseFloat(a.total_amount) - parseFloat(b.total_amount))
+    .slice(0, Math.min(Math.max(parseInt(limite, 10) || 5, 1), 20))
+    .map(resumirOferta);
+
+  return {
+    ok: true,
+    modo: token().teste ? "teste" : "real",
+    resumo: ofertas.length
+      ? `${ofertas.length} oferta(s) reservável(is) ${origem.toUpperCase()} → ${destino.toUpperCase()} em ${data}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
+      : "Nenhuma oferta reservável encontrada.",
+    passageiros_ids: (req.passengers || []).map((p) => p.id),
+    ofertas,
+    como_reservar:
+      "Chame reservar_voo com oferta_id, passageiros_ids e os dados de cada passageiro antes de 'valida_ate'. O preço é revalidado na hora da reserva.",
+  };
+}
+
+// Revalida o preço e emite a passagem.
+async function reservar({ oferta_id, passageiros }) {
+  if (!oferta_id) throw new ErroDuffel(400, "oferta_id é obrigatório.");
+  if (!Array.isArray(passageiros) || !passageiros.length)
+    throw new ErroDuffel(400, "passageiros é obrigatório.", "Lista com id, nome, sobrenome, nascimento, genero (m/f), email e telefone.");
+
+  // 1. Revalida a oferta (preço e disponibilidade atuais)
+  const oferta = await chamar("GET", `/air/offers/${encodeURIComponent(oferta_id)}?return_available_services=false`);
+  if (new Date(oferta.expires_at) < new Date())
+    throw new ErroDuffel(409, "Oferta expirada.", "Busque ofertas novamente.");
+
+  // 2. Emite o pedido
+  const pedido = await chamar("POST", "/air/orders", {
+    type: "instant",
+    selected_offers: [oferta.id],
+    passengers: passageiros.map((p) => ({
+      id: p.id,
+      given_name: p.nome,
+      family_name: p.sobrenome,
+      born_on: p.nascimento,
+      gender: String(p.genero || "").toLowerCase().startsWith("f") ? "f" : "m",
+      title: String(p.genero || "").toLowerCase().startsWith("f") ? "ms" : "mr",
+      email: p.email,
+      phone_number: p.telefone,
+    })),
+    payments: [{ type: "balance", currency: oferta.total_currency, amount: oferta.total_amount }],
+  });
+
+  return {
+    ok: true,
+    modo: token().teste ? "teste" : "real",
+    resumo: `Passagem emitida. Código de reserva ${pedido.booking_reference}.`,
+    codigo_reserva: pedido.booking_reference,
+    pedido_id: pedido.id,
+    preco: margem(parseFloat(pedido.total_amount)),
+    moeda: pedido.total_currency,
+    cia: pedido.owner && pedido.owner.name,
+    passageiros: (pedido.passengers || []).map((p) => `${p.given_name} ${p.family_name}`),
+  };
+}
+
+module.exports = { buscarOfertas, reservar, ErroDuffel };

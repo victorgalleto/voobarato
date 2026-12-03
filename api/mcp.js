@@ -26,6 +26,67 @@ const FERRAMENTA = {
   annotations: { readOnlyHint: true, openWorldHint: true },
 };
 
+const { buscarOfertas, reservar } = require("./_duffel");
+
+const FERRAMENTA_OFERTAS = {
+  name: "buscar_ofertas_reservaveis",
+  title: "Buscar ofertas reserváveis (tempo real)",
+  description:
+    "Busca ofertas de voo em tempo real que podem ser compradas direto por aqui, sem abrir site. " +
+    "Cada oferta traz oferta_id, preço, validade (valida_ate) e condições. Devolve passageiros_ids para usar em reservar_voo.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      origem: { type: "string", description: "IATA de origem, ex.: LHR" },
+      destino: { type: "string", description: "IATA de destino, ex.: JFK" },
+      data: { type: "string", description: "AAAA-MM-DD" },
+      adultos: { type: "integer", minimum: 1, maximum: 9 },
+      direto: { type: "boolean" },
+      limite: { type: "integer", minimum: 1, maximum: 20 },
+    },
+    required: ["origem", "destino", "data"],
+  },
+  annotations: { readOnlyHint: true, openWorldHint: true },
+};
+
+const FERRAMENTA_RESERVA = {
+  name: "reservar_voo",
+  title: "Reservar e emitir passagem",
+  description:
+    "Revalida o preço e emite a passagem da oferta escolhida. Devolve o código de reserva da companhia. " +
+    "Confirme com o viajante oferta, preço e dados antes de chamar: esta ação cria uma compra.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      oferta_id: { type: "string" },
+      passageiros: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", description: "Um dos passageiros_ids da busca" },
+            nome: { type: "string" },
+            sobrenome: { type: "string" },
+            nascimento: { type: "string", description: "AAAA-MM-DD" },
+            genero: { type: "string", enum: ["m", "f"] },
+            email: { type: "string" },
+            telefone: { type: "string", description: "Formato internacional, ex.: +5511999999999" },
+          },
+          required: ["id", "nome", "sobrenome", "nascimento", "genero", "email", "telefone"],
+        },
+      },
+    },
+    required: ["oferta_id", "passageiros"],
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+};
+
+const EXECUTORES = {
+  buscar_voos: (a) => buscar(a, process.env.TRAVELPAYOUTS_TOKEN),
+  buscar_ofertas_reservaveis: (a) => buscarOfertas(a),
+  reservar_voo: (a) => reservar(a),
+};
+
 function rpc(id, result) {
   return { jsonrpc: "2.0", id, result };
 }
@@ -39,20 +100,23 @@ async function tratar(msg, quem) {
     return rpc(id, {
       protocolVersion: (params && params.protocolVersion) || "2025-06-18",
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "voobarato", title: "VooBarato", version: "2.0.0" },
-      instructions: "Use buscar_voos para achar passagens. A resposta já traz a recomendação e o link de compra.",
+      serverInfo: { name: "voobarato", title: "VooBarato", version: "3.0.0" },
+      instructions:
+        "buscar_voos: pesquisa ampla com link de compra. buscar_ofertas_reservaveis + reservar_voo: compra direta, " +
+        "sem abrir site. Sempre confirme preço e dados com o viajante antes de reservar_voo.",
     });
   if (method === "ping") return rpc(id, {});
-  if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA] });
+  if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA, FERRAMENTA_OFERTAS, FERRAMENTA_RESERVA] });
   if (method === "tools/call") {
-    if (!params || params.name !== "buscar_voos") return rpcErro(id, -32602, "Ferramenta desconhecida.");
+    const executar = params && EXECUTORES[params.name];
+    if (!executar) return rpcErro(id, -32602, "Ferramenta desconhecida.");
     try {
-      const r = await buscar(params.arguments || {}, process.env.TRAVELPAYOUTS_TOKEN);
-      registrar(quem, r.consulta, r);
+      const r = await executar(params.arguments || {});
+      registrar({ ...quem, ferramenta: params.name }, r.consulta || { resumo: r.resumo }, r);
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: false });
     } catch (e) {
       registrar(quem, params.arguments || {}, { ok: false });
-      const erro ={ ok: false, erro: e.message, dica: e instanceof ErroBusca ? e.dica : undefined };
+      const erro = { ok: false, erro: e.message, dica: e.dica };
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(erro) }], isError: true });
     }
   }
