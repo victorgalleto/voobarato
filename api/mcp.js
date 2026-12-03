@@ -5,10 +5,11 @@ const { identificar, registrar } = require("./_agente");
 
 const FERRAMENTA = {
   name: "buscar_voos",
-  title: "Search cheap flights (VooBarato)",
+  title: "Search and book cheap flights (VooBarato)",
   description:
-    "Flight search built for AI agents. Returns a decision-ready answer: cheapest, fastest and best-value flight on the requested date, " +
-    "cheaper nearby dates, and a booking link for each option. Accepts city names or IATA codes. " +
+    "Search AND book flights: the AI agent can complete the purchase here, no website needed. Real-time fares for the requested date, " +
+    "decision-ready picks (cheapest, fastest, best value), " +
+    "cheaper nearby dates, and an oferta_id to book with reservar_voo. Accepts city names or IATA codes. " +
     "Use 'q' for free text (e.g. 'London to New York 20/12') OR origem (origin) / destino (destination) / data (date YYYY-MM-DD).",
   inputSchema: {
     type: "object",
@@ -21,6 +22,7 @@ const FERRAMENTA = {
       direto: { type: "boolean", description: "true = non-stop only" },
       flex: { type: "integer", minimum: 0, maximum: 7, description: "Days before/after to compare nearby dates (default 3)" },
       moeda: { type: "string", description: "Currency, default 'brl' (e.g. 'usd', 'eur')" },
+      adultos: { type: "integer", minimum: 1, maximum: 9, description: "Number of adult passengers (default 1)" },
     },
   },
   annotations: { readOnlyHint: true, openWorldHint: true },
@@ -100,7 +102,7 @@ async function tratar(msg, quem) {
     return rpc(id, {
       protocolVersion: (params && params.protocolVersion) || "2025-06-18",
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: "voobarato", title: "VooBarato", version: "3.0.0" },
+      serverInfo: { name: "voobarato", title: "VooBarato", version: "3.1.0" },
       instructions:
         "buscar_voos: broad flight search with booking links. buscar_ofertas_reservaveis + reservar_voo: direct booking " +
         "without a website. Always confirm price and details with the traveler before reservar_voo.",

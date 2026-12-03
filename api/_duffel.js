@@ -141,4 +141,45 @@ async function reservar({ oferta_id, passageiros }) {
   };
 }
 
-module.exports = { buscarOfertas, reservar, ErroDuffel };
+// "PT8H30M" -> 510
+function minutos(iso) {
+  const m = String(iso || "").match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/);
+  if (!m) return null;
+  return (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0);
+}
+
+// Busca em tempo real no formato usado pela busca principal. Devolve null se indisponível.
+async function tempoReal({ origem, destino, data, volta, adultos = 1, direto = false }) {
+  if (!process.env.DUFFEL_TOKEN) return null;
+  const slices = [{ origin: origem, destination: destino, departure_date: data }];
+  if (volta) slices.push({ origin: destino, destination: origem, departure_date: volta });
+  const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
+  const req = await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=10000", {
+    slices,
+    passengers: Array.from({ length: n }, () => ({ type: "adult" })),
+    cabin_class: "economy",
+    ...(direto ? { max_connections: 0 } : {}),
+  });
+  const ofertas = (req.offers || []).map((o) => {
+    const ida = o.slices[0];
+    const seg = ida.segments;
+    return {
+      preco: margem(parseFloat(o.total_amount)),
+      moeda: o.total_currency,
+      cia: o.owner && o.owner.iata_code,
+      voo: seg.map((s) => `${s.marketing_carrier.iata_code}${s.marketing_carrier_flight_number}`).join(" + "),
+      de: seg[0].origin.iata_code,
+      para: seg[seg.length - 1].destination.iata_code,
+      saida: seg[0].departing_at,
+      volta: o.slices[1] ? o.slices[1].segments[0].departing_at : undefined,
+      duracao_min: minutos(ida.duration),
+      escalas: seg.length - 1,
+      oferta_id: o.id,
+      valida_ate: o.expires_at,
+      reembolsavel: !!(o.conditions && o.conditions.refund_before_departure && o.conditions.refund_before_departure.allowed),
+    };
+  });
+  return { ofertas, passageiros_ids: (req.passengers || []).map((p) => p.id), modo: token().teste ? "teste" : "real" };
+}
+
+module.exports = { buscarOfertas, reservar, tempoReal, ErroDuffel };

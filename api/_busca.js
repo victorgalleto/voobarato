@@ -2,6 +2,7 @@
 // Arquivos que começam com "_" não viram rota no Vercel.
 
 const MARKER = "815994";
+const { tempoReal } = require("./_duffel");
 const PRECOS = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates";
 const LUGARES = "https://autocomplete.travelpayouts.com/places2";
 const CUSTO_HORA = 50; // R$ por hora de viagem, usado no "melhor custo-benefício"
@@ -141,15 +142,20 @@ async function buscar(entrada, token) {
   const inicio = somarDias(dataISO, -flex) < hojeBR() ? hojeBR() : somarDias(dataISO, -flex);
   const fim = somarDias(dataISO, flex);
   const meses = [...new Set([inicio.slice(0, 7), fim.slice(0, 7)])];
-  const brutos = (
-    await Promise.all(meses.map((mes) => precosDoMes(token, { origem: o.codigo, destino: d.codigo, mes, volta: voltaISO, direto, moeda })))
-  ).flat();
+  // Em paralelo: tempo real (Duffel) para a data pedida + cache (Aviasales) para a janela de datas.
+  const [cacheRes, realRes] = await Promise.allSettled([
+    Promise.all(meses.map((mes) => precosDoMes(token, { origem: o.codigo, destino: d.codigo, mes, volta: voltaISO, direto, moeda }))),
+    tempoReal({ origem: o.codigo, destino: d.codigo, data: dataISO, volta: voltaISO, adultos: entrada.adultos, direto }),
+  ]);
+  const brutos = cacheRes.status === "fulfilled" ? cacheRes.value.flat() : [];
+  const real = realRes.status === "fulfilled" && realRes.value && realRes.value.ofertas.length ? realRes.value : null;
+  if (!real && cacheRes.status === "rejected") throw cacheRes.reason;
 
   const todos = brutos
     .map((v) => compactar(v, moeda))
     .filter((v) => v.saida && v.saida.slice(0, 10) >= inicio && v.saida.slice(0, 10) <= fim);
 
-  const doDia = todos.filter((v) => v.saida.slice(0, 10) === dataISO).sort((a, b) => a.preco - b.preco);
+  const doDia = (real ? real.ofertas : todos.filter((v) => v.saida.slice(0, 10) === dataISO)).sort((a, b) => a.preco - b.preco);
   const base = doDia.length ? doDia : [];
 
   const maisBarato = base[0] || null;
@@ -166,7 +172,8 @@ async function buscar(entrada, token) {
   const outrasDatas = [...porDia.values()]
     .sort((a, b) => a.preco - b.preco)
     .slice(0, 3)
-    .map((v) => ({ ...v, economia: maisBarato ? maisBarato.preco - v.preco : null }));
+    // Economia só é comparável quando as moedas batem (tempo real pode vir em outra moeda).
+    .map((v) => ({ ...v, economia: maisBarato && maisBarato.moeda === v.moeda ? maisBarato.preco - v.preco : null }));
 
   const recomendacoes = {};
   if (maisBarato) recomendacoes.mais_barato = { ...maisBarato, motivo: "Menor preço na data pedida." };
@@ -174,15 +181,15 @@ async function buscar(entrada, token) {
   if (melhor)
     recomendacoes.melhor_custo_beneficio = {
       ...melhor,
-      motivo: `Menor custo total contando preço + R$${CUSTO_HORA}/hora de viagem + R$${CUSTO_ESCALA}/escala.`,
+      motivo: `Menor custo total: preço + ${CUSTO_HORA}/hora de viagem + ${CUSTO_ESCALA}/escala (na moeda da oferta).`,
     };
 
   let resumo;
   if (maisBarato) {
-    resumo = `${o.nome} → ${d.nome} em ${dataISO}: ${doDia.length} opção(ões), a partir de ${moeda.toUpperCase()} ${maisBarato.preco}.`;
+    resumo = `${o.nome} → ${d.nome} em ${dataISO}: ${doDia.length} opção(ões)${real ? " em tempo real, reserváveis aqui" : ""}, a partir de ${maisBarato.moeda} ${maisBarato.preco}.`;
     const melhorOutra = outrasDatas[0];
     if (melhorOutra && melhorOutra.economia > 0)
-      resumo += ` Em ${melhorOutra.saida.slice(0, 10)} sai ${moeda.toUpperCase()} ${melhorOutra.economia} mais barato.`;
+      resumo += ` Em ${melhorOutra.saida.slice(0, 10)} sai ${melhorOutra.moeda} ${melhorOutra.economia} mais barato.`;
   } else if (outrasDatas.length) {
     resumo = `Sem preços em cache para ${dataISO}. Há opções em datas próximas a partir de ${moeda.toUpperCase()} ${outrasDatas[0].preco}.`;
   } else {
@@ -192,17 +199,30 @@ async function buscar(entrada, token) {
   return {
     ok: true,
     resumo,
-    oferta: {
-      tipo_preco: "estimado",
-      consultado_em: new Date().toISOString(),
-      revalidar_antes_de_comprar: true,
-      como_comprar: "Abra o 'link' da opção escolhida; o preço final é confirmado no vendedor antes do pagamento.",
-    },
+    oferta: real
+      ? {
+          tipo_preco: "tempo_real",
+          modo: real.modo,
+          consultado_em: new Date().toISOString(),
+          valida_ate: maisBarato && maisBarato.valida_ate,
+          revalidar_antes_de_comprar: true,
+          passageiros_ids: real.passageiros_ids,
+          como_comprar:
+            "Compra direta: chame reservar_voo (ou POST /api/reservar) com oferta_id, passageiros_ids e os dados dos passageiros antes de valida_ate.",
+        }
+      : {
+          tipo_preco: "estimado",
+          consultado_em: new Date().toISOString(),
+          revalidar_antes_de_comprar: true,
+          como_comprar: "Abra o 'link' da opção escolhida; o preço final é confirmado no vendedor antes do pagamento.",
+        },
     consulta: { origem: o.codigo, destino: d.codigo, data: dataISO, volta: voltaISO, direto, flex_dias: flex, moeda: moeda.toUpperCase() },
     recomendacoes,
     outras_datas: outrasDatas,
     opcoes_do_dia: doDia.slice(0, 10),
-    fonte: "Cache de buscas recentes do Aviasales. Preço final confirmado no link.",
+    fonte: real
+      ? "Data pedida: tempo real (reservável aqui). Datas próximas: cache de buscas recentes do Aviasales."
+      : "Cache de buscas recentes do Aviasales. Preço final confirmado no link.",
   };
 }
 

@@ -19,6 +19,7 @@ module.exports = async (req, res) => {
         direto: q.direto || q.direct,
         moeda: q.moeda || q.currency,
         flex: q.flex,
+        adultos: q.adultos || q.adults,
       },
       process.env.TRAVELPAYOUTS_TOKEN
     );
