@@ -30,6 +30,14 @@ Ferramenta: buscar_voos (mesmos parâmetros acima)
 - opcoes_do_dia: até 10 opções da data pedida
 - Cada voo: preco, cia, voo, de, para, saida, duracao_min, escalas, link
 
+## Agentes identificados
+
+Agentes que assinam as requisições com Web Bot Auth (cabeçalhos Signature, Signature-Input e Signature-Agent) são reconhecidos. O campo "voce" da resposta mostra como você foi identificado.
+
+## Sobre o preço
+
+O campo "oferta" traz tipo_preco ("estimado"), consultado_em e revalidar_antes_de_comprar. Sempre revalide antes de pagar.
+
 ## Dicas para agentes
 
 - Para comprar, abra o "link" da opção escolhida. A compra é feita no site da companhia ou agência.

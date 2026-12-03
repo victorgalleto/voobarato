@@ -1,0 +1,8 @@
+# VooBarato é feito para agentes de IA. Todos os robôs são bem-vindos.
+User-agent: *
+Allow: /
+
+# Manual para agentes: https://voobarato-ten.vercel.app/llms.txt
+# API: https://voobarato-ten.vercel.app/api/voos
+# MCP: https://voobarato-ten.vercel.app/api/mcp
+# OpenAPI: https://voobarato-ten.vercel.app/openapi.json
