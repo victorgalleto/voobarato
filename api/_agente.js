@@ -12,6 +12,16 @@ const AGENTES_CONHECIDOS = [
   ["Cursor", /cursor/i],
 ];
 
+// Cliente que está chamando (ex.: "glimind-probe", "Claude"): do cabeçalho
+// Signature-Agent quando presente, senão o primeiro token do User-Agent.
+// Serve só para o log; não muda a identificação de agente/tipo.
+function extrairCliente(ua, signatureAgent) {
+  const fonte = String(signatureAgent || ua || "").trim();
+  if (!fonte) return null;
+  const primeiro = fonte.split(/[\s/]/)[0];
+  return primeiro ? primeiro.slice(0, 100) : null;
+}
+
 function identificar(req, canal) {
   const h = req.headers || {};
   const ua = String(h["user-agent"] || "");
@@ -23,6 +33,7 @@ function identificar(req, canal) {
     canal,
     tipo,
     agente: nome || null,
+    cliente: extrairCliente(ua, signatureAgent),
     web_bot_auth: assinado ? { assinado: true, signature_agent: signatureAgent, verificado: false } : null,
     user_agent: ua.slice(0, 300),
     pais: h["x-vercel-ip-country"] || null,
@@ -60,12 +71,21 @@ async function gravarSupabase(linha) {
   }
 }
 
+const FERRAMENTAS_MCP = ["buscar_voos", "buscar_ofertas_reservaveis", "reservar_voo"];
+
 async function registrar(info, consulta, resultado, evento = "consulta") {
   const c = consulta || {};
+  // Quando a ferramenta é uma ferramenta MCP conhecida e sabemos quem é o
+  // cliente, guarda os dois: "buscar_voos @ glimind-probe". Nos demais casos
+  // (ex.: conexao, que já traz o cliente em ferramenta) mantém como está.
+  let ferramenta = info.ferramenta || null;
+  if (ferramenta && FERRAMENTAS_MCP.includes(ferramenta) && info.cliente) {
+    ferramenta = `${ferramenta} @ ${info.cliente}`;
+  }
   const linha = {
     evento,
     canal: info.canal,
-    ferramenta: info.ferramenta || null,
+    ferramenta,
     tipo: info.tipo,
     agente: info.agente,
     user_agent: info.user_agent,
