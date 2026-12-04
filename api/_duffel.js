@@ -2,6 +2,7 @@
 // Segurança: só funciona com token de TESTE, a menos que PERMITIR_VENDA_REAL=1 esteja configurado.
 
 const BASE = "https://api.duffel.com";
+const { normalizarData } = require("./_data");
 
 class ErroDuffel extends Error {
   constructor(status, mensagem, dica) {
@@ -72,11 +73,12 @@ function resumirOferta(o) {
 async function buscarOfertas({ origem, destino, data, adultos = 1, direto = false, limite = 5 }) {
   if (!/^[A-Za-z]{3}$/.test(origem || "") || !/^[A-Za-z]{3}$/.test(destino || ""))
     throw new ErroDuffel(400, "origem e destino devem ser IATA de 3 letras.", "Ex.: LHR, JFK, GRU.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) throw new ErroDuffel(400, "data inválida.", "Use AAAA-MM-DD.");
+  const dataISO = normalizarData(data);
+  if (!dataISO) throw new ErroDuffel(400, "data inválida.", "Use AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'.");
   const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
 
   const req = await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
-    slices: [{ origin: origem.toUpperCase(), destination: destino.toUpperCase(), departure_date: data }],
+    slices: [{ origin: origem.toUpperCase(), destination: destino.toUpperCase(), departure_date: dataISO }],
     passengers: Array.from({ length: n }, () => ({ type: "adult" })),
     cabin_class: "economy",
     ...(direto ? { max_connections: 0 } : {}),
@@ -91,7 +93,7 @@ async function buscarOfertas({ origem, destino, data, adultos = 1, direto = fals
     ok: true,
     modo: token().teste ? "teste" : "real",
     resumo: ofertas.length
-      ? `${ofertas.length} oferta(s) reservável(is) ${origem.toUpperCase()} → ${destino.toUpperCase()} em ${data}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
+      ? `${ofertas.length} oferta(s) reservável(is) ${origem.toUpperCase()} → ${destino.toUpperCase()} em ${dataISO}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
       : "Nenhuma oferta reservável encontrada.",
     passageiros_ids: (req.passengers || []).map((p) => p.id),
     ofertas,

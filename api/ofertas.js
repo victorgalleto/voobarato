@@ -11,10 +11,10 @@ module.exports = async (req, res) => {
   const quem = identificar(req, "api_ofertas");
   try {
     const r = await buscarOfertas({ origem: q.origem, destino: q.destino, data: q.data, adultos: q.adultos, direto: q.direto === "1", limite: q.limite });
-    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data }, r);
+    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data }, r, "oferta");
     res.status(200).json(r);
   } catch (e) {
-    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data }, { ok: false, resumo: e.message });
+    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data }, { ok: false, resumo: e.message }, "oferta");
     res.status(e instanceof ErroDuffel ? e.status : 500).json({ ok: false, erro: e.message, dica: e.dica });
   }
 };

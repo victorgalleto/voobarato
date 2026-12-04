@@ -41,7 +41,7 @@ const FERRAMENTA_OFERTAS = {
     properties: {
       origem: { type: "string", description: "Origin IATA, e.g. LHR" },
       destino: { type: "string", description: "Destination IATA, e.g. JFK" },
-      data: { type: "string", description: "AAAA-MM-DD" },
+      data: { type: "string", description: "Departure date: AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'" },
       adultos: { type: "integer", minimum: 1, maximum: 9 },
       direto: { type: "boolean" },
       limite: { type: "integer", minimum: 1, maximum: 20 },
@@ -96,6 +96,12 @@ function rpcErro(id, code, message) {
   return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
 }
 
+function eventoDaFerramenta(nome) {
+  if (nome === "reservar_voo") return "reserva";
+  if (nome === "buscar_ofertas_reservaveis") return "oferta";
+  return "consulta";
+}
+
 async function tratar(msg, quem) {
   const { id, method, params } = msg || {};
   if (method === "initialize") {
@@ -117,11 +123,11 @@ async function tratar(msg, quem) {
     if (!executar) return rpcErro(id, -32602, "Ferramenta desconhecida.");
     try {
       const r = await executar(params.arguments || {});
-      await registrar({ ...quem, ferramenta: params.name }, r.consulta || { resumo: r.resumo }, r, params.name === "reservar_voo" ? "reserva" : "consulta");
+      await registrar({ ...quem, ferramenta: params.name }, r.consulta || { resumo: r.resumo }, r, eventoDaFerramenta(params.name));
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: false });
     } catch (e) {
       const a = params.arguments || {};
-      await registrar({ ...quem, ferramenta: params.name }, { origem: a.origem, destino: a.destino, data: a.data, resumo: a.q }, { ok: false, resumo: e.message }, params.name === "reservar_voo" ? "reserva" : "consulta");
+      await registrar({ ...quem, ferramenta: params.name }, { origem: a.origem, destino: a.destino, data: a.data, resumo: a.q }, { ok: false, resumo: e.message }, eventoDaFerramenta(params.name));
       const erro = { ok: false, erro: e.message, dica: e.dica };
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(erro) }], isError: true });
     }
