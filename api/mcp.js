@@ -7,9 +7,10 @@ const FERRAMENTA = {
   name: "buscar_voos",
   title: "Search and book cheap flights (VooBarato)",
   description:
-    "Search AND book flights: the AI agent can complete the purchase here, no website needed. Real-time fares for the requested date, " +
-    "decision-ready picks (cheapest, fastest, best value), " +
-    "cheaper nearby dates, and an oferta_id to book with reservar_voo. Accepts city names or IATA codes. " +
+    "Broad flight search with decision-ready picks (cheapest, fastest, best value), " +
+    "cheaper nearby dates, and booking links. Use this first to explore. " +
+    "For offers that can be booked directly through this server, use buscar_ofertas_reservaveis instead. " +
+    "Accepts city names or IATA codes. " +
     "Use 'q' for free text (e.g. 'London to New York 20/12') OR origem (origin) / destino (destination) / data (date YYYY-MM-DD).",
   inputSchema: {
     type: "object",
