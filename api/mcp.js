@@ -128,7 +128,10 @@ async function tratar(msg, quem) {
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(r) }], structuredContent: r, isError: false });
     } catch (e) {
       const a = params.arguments || {};
-      await registrar({ ...quem, ferramenta: params.name }, { origem: a.origem, destino: a.destino, data: a.data, resumo: a.q }, { ok: false, resumo: e.message }, eventoDaFerramenta(params.name));
+      // Registra os parâmetros recebidos só para busca/ofertas; reservar_voo
+      // tem dados de passageiro e nunca entra no log.
+      const parametros = params.name === "reservar_voo" ? undefined : a;
+      await registrar({ ...quem, ferramenta: params.name }, { origem: a.origem, destino: a.destino, data: a.data, resumo: a.q, parametros }, { ok: false, resumo: e.message }, eventoDaFerramenta(params.name));
       const erro = { ok: false, erro: e.message, dica: e.dica };
       return rpc(id, { content: [{ type: "text", text: JSON.stringify(erro) }], isError: true });
     }

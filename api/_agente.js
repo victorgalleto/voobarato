@@ -18,6 +18,11 @@ const AGENTES_CONHECIDOS = [
 function extrairCliente(ua, signatureAgent) {
   const fonte = String(signatureAgent || ua || "").trim();
   if (!fonte) return null;
+  // Signature-Agent às vezes é uma URL (ex.: "https://chatgpt.com/..."):
+  // nesse caso o primeiro token seria só "https:", inútil. Usa o host.
+  if (/^https?:\/\//i.test(fonte)) {
+    try { return new URL(fonte).hostname.slice(0, 100); } catch { /* cai no token */ }
+  }
   const primeiro = fonte.split(/[\s/]/)[0];
   return primeiro ? primeiro.slice(0, 100) : null;
 }
@@ -82,6 +87,16 @@ async function registrar(info, consulta, resultado, evento = "consulta") {
   if (ferramenta && FERRAMENTAS_MCP.includes(ferramenta) && info.cliente) {
     ferramenta = `${ferramenta} @ ${info.cliente}`;
   }
+  // Em caso de erro, guarda os parâmetros recebidos no resumo (até 500
+  // caracteres), para a próxima tentativa ser diagnosticável. Só quem chama
+  // passa `parametros` — e nunca para reservar_voo, cujos argumentos têm
+  // dados de passageiro.
+  const baseResumo = (resultado && resultado.resumo) || c.resumo || null;
+  let resumo = baseResumo;
+  if (resultado && !resultado.ok && c.parametros && evento !== "reserva") {
+    const p = JSON.stringify(c.parametros).slice(0, 500);
+    resumo = baseResumo ? `${baseResumo} | params: ${p}` : `params: ${p}`;
+  }
   const linha = {
     evento,
     canal: info.canal,
@@ -97,7 +112,7 @@ async function registrar(info, consulta, resultado, evento = "consulta") {
     data: c.data || null,
     ok: !!(resultado && resultado.ok),
     opcoes: resultado && Array.isArray(resultado.opcoes_do_dia) ? resultado.opcoes_do_dia.length : resultado && Array.isArray(resultado.ofertas) ? resultado.ofertas.length : 0,
-    resumo: (resultado && resultado.resumo) || c.resumo || null,
+    resumo,
   };
   console.log(JSON.stringify({ ...linha, em: new Date().toISOString() }));
   await gravarSupabase(linha);

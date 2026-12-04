@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
     res.setHeader("Vary", "Signature-Agent");
     res.status(200).json({ ...resultado, voce: { tipo: quem.tipo, agente: quem.agente, web_bot_auth: !!quem.web_bot_auth } });
   } catch (e) {
-    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data, resumo: q.q }, { ok: false, resumo: e.message });
+    await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data, resumo: q.q, parametros: q }, { ok: false, resumo: e.message });
     const status = e instanceof ErroBusca ? e.status : 500;
     res.status(status).json({ ok: false, erro: e.message, dica: e.dica });
   }
