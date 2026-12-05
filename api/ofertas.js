@@ -1,4 +1,4 @@
-// GET /api/ofertas?origem=LHR&destino=JFK&data=2026-12-20[&adultos=1][&direto=1]
+// GET /api/ofertas?origem=LHR&destino=JFK&data=2026-12-20[&volta=2026-12-27][&classe=business][&adultos=1][&direto=1]
 // Ofertas reserváveis em tempo real (Duffel), com validade e IDs para reservar.
 const { buscarOfertas, ErroDuffel } = require("./_duffel");
 const { identificar, registrar } = require("./_agente");
@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   const quem = identificar(req, "api_ofertas");
   try {
-    const r = await buscarOfertas({ origem: q.origem, destino: q.destino, data: q.data, adultos: q.adultos, direto: q.direto === "1", limite: q.limite });
+    const r = await buscarOfertas({ origem: q.origem, destino: q.destino, data: q.data, volta: q.volta, classe: q.classe, adultos: q.adultos, direto: q.direto === "1", limite: q.limite });
     await registrar(quem, { origem: q.origem, destino: q.destino, data: q.data }, r, "oferta");
     res.status(200).json(r);
   } catch (e) {

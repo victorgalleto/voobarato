@@ -172,6 +172,20 @@
             "required": true,
             "schema": { "type": "string" },
             "description": "AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'"
+          },
+          {
+            "name": "volta",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Data de volta para ida e volta (opcional), mesmo formato da ida"
+          },
+          {
+            "name": "classe",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["economy", "premium_economy", "business", "first"] },
+            "description": "Classe da cabine (opcional, padrão economy)"
           }
         ],
         "responses": {

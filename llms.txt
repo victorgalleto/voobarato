@@ -20,8 +20,9 @@ GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-1
 ## Compra direta (sem abrir site)
 
 1. GET https://voobarato-ten.vercel.app/api/ofertas?origem=LHR&destino=JFK&data=2026-12-20&adultos=1
-   Ofertas em tempo real com oferta_id, preço, valida_ate, reembolsavel/alteravel e passageiros_ids.
-   Aceita cidade ou IATA. Se o tempo real falhar, devolve opções do cache do Aviasales com modo "afiliado".
+   Ofertas em tempo real com oferta_id, preço, valida_ate, classe, bagagem (despachada e de mão), reembolsavel/alteravel e passageiros_ids.
+   Aceita cidade ou IATA. volta (opcional) faz ida e volta; classe (opcional) é economy, premium_economy, business ou first.
+   Se o tempo real falhar, devolve opções do cache do Aviasales com modo "afiliado".
 2. POST https://voobarato-ten.vercel.app/api/reservar
    {"oferta_id":"off_...","passageiros":[{"id":"pas_...","nome":"Ana","sobrenome":"Silva","nascimento":"1990-05-10","genero":"f","email":"ana@exemplo.com","telefone":"+5511999999999"}]}
    Revalida o preço e emite a passagem. Devolve codigo_reserva.

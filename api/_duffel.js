@@ -47,9 +47,52 @@ function margem(valor) {
   return Math.round(valor * (1 + pct / 100) * 100) / 100;
 }
 
+const CLASSES = {
+  economy: "economy",
+  economica: "economy",
+  premium_economy: "premium_economy",
+  premium: "premium_economy",
+  business: "business",
+  executiva: "business",
+  first: "first",
+  primeira: "first",
+};
+
+function normalizarClasse(c) {
+  if (!c) return "economy";
+  const k = String(c).trim().toLowerCase().replace(/[\s-]/g, "_");
+  return CLASSES[k] || null;
+}
+
+// Bagagem do primeiro passageiro do trecho: { despachada, de_mao } (quantidades) ou null.
+function bagagemDe(segmento) {
+  const bags = segmento && segmento.passengers && segmento.passengers[0] && segmento.passengers[0].baggages;
+  if (!Array.isArray(bags) || !bags.length) return null;
+  const q = (tipo) => {
+    const b = bags.find((x) => x.type === tipo);
+    return b ? b.quantity : 0;
+  };
+  return { despachada: q("checked"), de_mao: q("carry_on") };
+}
+
+function resumirTrecho(slice) {
+  const seg = slice.segments;
+  return {
+    de: seg[0].origin.iata_code,
+    para: seg[seg.length - 1].destination.iata_code,
+    saida: seg[0].departing_at,
+    chegada: seg[seg.length - 1].arriving_at,
+    duracao: slice.duration,
+    escalas: seg.length - 1,
+    voos: seg.map((s) => `${s.marketing_carrier.iata_code}${s.marketing_carrier_flight_number}`),
+    bagagem: bagagemDe(seg[0]),
+  };
+}
+
 function resumirOferta(o) {
-  const ida = o.slices[0];
-  const seg = ida.segments;
+  const ida = resumirTrecho(o.slices[0]);
+  const volta = o.slices[1] ? resumirTrecho(o.slices[1]) : null;
+  const seg = o.slices[0].segments;
   const custo = parseFloat(o.total_amount);
   return {
     oferta_id: o.id,
@@ -57,13 +100,9 @@ function resumirOferta(o) {
     moeda: o.total_currency,
     cia: o.owner && o.owner.iata_code,
     cia_nome: o.owner && o.owner.name,
-    de: seg[0].origin.iata_code,
-    para: seg[seg.length - 1].destination.iata_code,
-    saida: seg[0].departing_at,
-    chegada: seg[seg.length - 1].arriving_at,
-    duracao: ida.duration,
-    escalas: seg.length - 1,
-    voos: seg.map((s) => `${s.marketing_carrier.iata_code}${s.marketing_carrier_flight_number}`),
+    classe: (seg[0].passengers && seg[0].passengers[0] && seg[0].passengers[0].cabin_class) || null,
+    ...ida,
+    volta,
     valida_ate: o.expires_at,
     reembolsavel: !!(o.conditions && o.conditions.refund_before_departure && o.conditions.refund_before_departure.allowed),
     alteravel: !!(o.conditions && o.conditions.change_before_departure && o.conditions.change_before_departure.allowed),
@@ -73,13 +112,13 @@ function resumirOferta(o) {
 // Quando a Duffel falha (ou não tem oferta), devolve o cache do Aviasales
 // em vez de erro — o agente sempre recebe algo comprável, marcado como afiliado.
 // O require é preguiçoso para não criar import circular (_busca.js usa _duffel.js).
-async function fallbackAfiliado({ origem, destino, data, motivo }) {
+async function fallbackAfiliado({ origem, destino, data, volta, motivo }) {
   const tokenTp = process.env.TRAVELPAYOUTS_TOKEN;
   if (!tokenTp) return null;
   let r;
   try {
     const { buscar } = require("./_busca");
-    r = await buscar({ origem, destino, data, moeda: "usd", flex: 0 }, tokenTp);
+    r = await buscar({ origem, destino, data, volta, moeda: "usd", flex: 0 }, tokenTp);
   } catch {
     return null;
   }
@@ -111,27 +150,36 @@ async function fallbackAfiliado({ origem, destino, data, motivo }) {
 
 // Busca ofertas reserváveis em tempo real.
 // Aceita IATA (LHR) ou nome da cidade ("São Paulo" -> GRU, "Rio" -> GIG).
-async function buscarOfertas({ origem, destino, data, adultos = 1, direto = false, limite = 5 }) {
+// volta (opcional) = ida e volta; classe (opcional) = economy, premium_economy, business ou first.
+async function buscarOfertas({ origem, destino, data, volta, classe: classeEntrada, adultos = 1, direto = false, limite = 5 }) {
   const [o, d] = await Promise.all([resolverAeroporto(origem), resolverAeroporto(destino)]);
   if (!o) throw new ErroDuffel(400, `Origem não encontrada: ${origem}`, "Use nome da cidade ou código IATA (ex.: São Paulo, LHR).");
   if (!d) throw new ErroDuffel(400, `Destino não encontrado: ${destino}`, "Use nome da cidade ou código IATA (ex.: Rio, JFK).");
   const origemCodigo = o.codigo, destinoCodigo = d.codigo;
   const dataISO = normalizarData(data);
   if (!dataISO) throw new ErroDuffel(400, "data inválida.", "Use AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'.");
+  const voltaISO = volta ? normalizarData(volta) : null;
+  if (volta && !voltaISO) throw new ErroDuffel(400, "Data de volta inválida.", "Use AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'.");
+  if (voltaISO && voltaISO < dataISO) throw new ErroDuffel(400, "Data de volta anterior à ida.", "A volta precisa ser na mesma data da ida ou depois.");
+  const classe = normalizarClasse(classeEntrada);
+  if (!classe) throw new ErroDuffel(400, `Classe inválida: ${classeEntrada}`, "Use economy, premium_economy, business ou first (ou econômica, executiva, primeira).");
   const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
   const ehTeste = token().teste;
+
+  const slices = [{ origin: origemCodigo, destination: destinoCodigo, departure_date: dataISO }];
+  if (voltaISO) slices.push({ origin: destinoCodigo, destination: origemCodigo, departure_date: voltaISO });
 
   const req = await (async () => {
     try {
       return await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
-        slices: [{ origin: origemCodigo, destination: destinoCodigo, departure_date: dataISO }],
+        slices,
         passengers: Array.from({ length: n }, () => ({ type: "adult" })),
-        cabin_class: "economy",
+        cabin_class: classe,
         ...(direto ? { max_connections: 0 } : {}),
       });
     } catch (e) {
       if (e instanceof ErroDuffel && e.status < 500) throw e; // erro de validação/config: não mascara
-      const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, motivo: e.message || "erro no fornecedor" });
+      const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, volta: voltaISO, motivo: e.message || "erro no fornecedor" });
       if (fb) return { __fallback: fb };
       throw e;
     }
@@ -147,12 +195,12 @@ async function buscarOfertas({ origem, destino, data, adultos = 1, direto = fals
     .map((o) => ({ ...o, teste: ehTeste }));
 
   if (!ofertas.length) {
-    const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, motivo: "sem ofertas em tempo real" });
+    const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, volta: voltaISO, motivo: "sem ofertas em tempo real" });
     if (fb) return fb;
   }
 
   const resumoBase = ofertas.length
-    ? `${ofertas.length} oferta(s) reservável(is) ${origemCodigo} → ${destinoCodigo} em ${dataISO}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
+    ? `${ofertas.length} oferta(s) reservável(is) ${origemCodigo} → ${destinoCodigo}${voltaISO ? ` → ${origemCodigo}` : ""} em ${dataISO}${voltaISO ? `, volta ${voltaISO}` : ""}${classe !== "economy" ? `, classe ${classe}` : ""}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
     : "Nenhuma oferta reservável encontrada.";
 
   return {
