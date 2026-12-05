@@ -3,6 +3,7 @@
 
 const BASE = "https://api.duffel.com";
 const { normalizarData } = require("./_data");
+const { resolverAeroporto } = require("./_lugares");
 
 class ErroDuffel extends Error {
   constructor(status, mensagem, dica) {
@@ -70,31 +71,43 @@ function resumirOferta(o) {
 }
 
 // Busca ofertas reserváveis em tempo real.
+// Aceita IATA (LHR) ou nome da cidade ("São Paulo" -> GRU, "Rio" -> GIG).
 async function buscarOfertas({ origem, destino, data, adultos = 1, direto = false, limite = 5 }) {
-  if (!/^[A-Za-z]{3}$/.test(origem || "") || !/^[A-Za-z]{3}$/.test(destino || ""))
-    throw new ErroDuffel(400, "origem e destino devem ser IATA de 3 letras.", "Ex.: LHR, JFK, GRU.");
+  const [o, d] = await Promise.all([resolverAeroporto(origem), resolverAeroporto(destino)]);
+  if (!o) throw new ErroDuffel(400, `Origem não encontrada: ${origem}`, "Use nome da cidade ou código IATA (ex.: São Paulo, LHR).");
+  if (!d) throw new ErroDuffel(400, `Destino não encontrado: ${destino}`, "Use nome da cidade ou código IATA (ex.: Rio, JFK).");
+  const origemCodigo = o.codigo, destinoCodigo = d.codigo;
   const dataISO = normalizarData(data);
   if (!dataISO) throw new ErroDuffel(400, "data inválida.", "Use AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'.");
   const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
+  const ehTeste = token().teste;
 
   const req = await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
-    slices: [{ origin: origem.toUpperCase(), destination: destino.toUpperCase(), departure_date: dataISO }],
+    slices: [{ origin: origemCodigo, destination: destinoCodigo, departure_date: dataISO }],
     passengers: Array.from({ length: n }, () => ({ type: "adult" })),
     cabin_class: "economy",
     ...(direto ? { max_connections: 0 } : {}),
   });
 
+  const agora = new Date();
   const ofertas = (req.offers || [])
     .sort((a, b) => parseFloat(a.total_amount) - parseFloat(b.total_amount))
     .slice(0, Math.min(Math.max(parseInt(limite, 10) || 5, 1), 20))
-    .map(resumirOferta);
+    .map(resumirOferta)
+    .filter((o) => !o.valida_ate || new Date(o.valida_ate) > agora) // nunca mostrar oferta vencida
+    .map((o) => ({ ...o, teste: ehTeste }));
+
+  const resumoBase = ofertas.length
+    ? `${ofertas.length} oferta(s) reservável(is) ${origemCodigo} → ${destinoCodigo} em ${dataISO}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
+    : "Nenhuma oferta reservável encontrada.";
 
   return {
     ok: true,
-    modo: token().teste ? "teste" : "real",
-    resumo: ofertas.length
-      ? `${ofertas.length} oferta(s) reservável(is) ${origem.toUpperCase()} → ${destino.toUpperCase()} em ${dataISO}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
-      : "Nenhuma oferta reservável encontrada.",
+    modo: ehTeste ? "teste" : "real",
+    aviso: ehTeste
+      ? "Ofertas em modo de teste: companhia e preços simulados pela Duffel. Preços reais estão nos links de afiliado da busca principal (buscar_voos)."
+      : undefined,
+    resumo: ehTeste && ofertas.length ? resumoBase + " Modo de teste: oferta simulada." : resumoBase,
     passageiros_ids: (req.passengers || []).map((p) => p.id),
     ofertas,
     como_reservar:
@@ -162,6 +175,7 @@ async function tempoReal({ origem, destino, data, volta, adultos = 1, direto = f
     cabin_class: "economy",
     ...(direto ? { max_connections: 0 } : {}),
   });
+  const agora = new Date();
   const ofertas = (req.offers || []).map((o) => {
     const ida = o.slices[0];
     const seg = ida.segments;
@@ -178,9 +192,10 @@ async function tempoReal({ origem, destino, data, volta, adultos = 1, direto = f
       escalas: seg.length - 1,
       oferta_id: o.id,
       valida_ate: o.expires_at,
+      teste: token().teste,
       reembolsavel: !!(o.conditions && o.conditions.refund_before_departure && o.conditions.refund_before_departure.allowed),
     };
-  });
+  }).filter((o) => !o.valida_ate || new Date(o.valida_ate) > agora); // nunca mostrar oferta vencida
   return { ofertas, passageiros_ids: (req.passengers || []).map((p) => p.id), modo: token().teste ? "teste" : "real" };
 }
 

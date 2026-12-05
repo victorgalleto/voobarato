@@ -12,20 +12,34 @@ function somarDias(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
-// Aceita AAAA-MM-DD, DD/MM, DD/MM/AAAA, "hoje", "amanhã"
+function dataValida(ano, mes, dia) {
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+}
+
+// Aceita AAAA-MM-DD, DD/MM, DD/MM/AAAA, "hoje", "amanhã".
+// Tolera texto grudado depois da data (coletores já mandaram "2026-12-20/models"):
+// a primeira data reconhecível é aproveitada e o resto é ignorado.
 function normalizarData(texto) {
   const t = String(texto || "").trim().toLowerCase();
   if (!t) return null;
-  if (t === "hoje" || t === "today") return hojeBR();
-  if (/^amanh[aã]$|^tomorrow$/.test(t)) return somarDias(hojeBR(), 1);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-  const m = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
+  if (t === "hoje" || t === "today" || t.startsWith("hoje/") || t.startsWith("today/")) return hojeBR();
+  if (/^amanh[aã]/.test(t) || t.startsWith("tomorrow")) return somarDias(hojeBR(), 1);
+  const iso = t.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const ano = +iso[1], mes = +iso[2], dia = +iso[3];
+    return dataValida(ano, mes, dia) ? `${iso[1]}-${iso[2]}-${iso[3]}` : null;
+  }
+  const m = t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
   if (m) {
     const hoje = hojeBR();
-    let ano = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : hoje.slice(0, 4);
-    let iso = `${ano}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-    if (!m[3] && iso < hoje) iso = `${+ano + 1}${iso.slice(4)}`;
-    return iso;
+    const ano = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : hoje.slice(0, 4);
+    const mes = +m[2], dia = +m[1];
+    if (!dataValida(+ano, mes, dia)) return null;
+    let data = `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+    if (!m[3] && data < hoje) data = `${+ano + 1}${data.slice(4)}`;
+    return data;
   }
   return null;
 }

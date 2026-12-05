@@ -36,13 +36,15 @@ const FERRAMENTA_OFERTAS = {
   title: "Search bookable flight offers (real time)",
   description:
     "Real-time flight offers that can be booked directly through this server, no website needed. " +
-    "Each offer has oferta_id (offer id), preco (price), valida_ate (expires at) and refund/change conditions. Returns passageiros_ids (passenger ids) for reservar_voo.",
+    "Each offer has oferta_id (offer id), preco (price), valida_ate (expires at) and refund/change conditions. Returns passageiros_ids (passenger ids) for reservar_voo. " +
+    "Example: origem LHR, destino JFK, data 2026-12-20. City names are accepted too (e.g. 'London', 'New York'). " +
+    "Always pass origem, destino and data together.",
   inputSchema: {
     type: "object",
     properties: {
-      origem: { type: "string", description: "Origin IATA, e.g. LHR" },
-      destino: { type: "string", description: "Destination IATA, e.g. JFK" },
-      data: { type: "string", description: "Departure date: AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'" },
+      origem: { type: "string", description: "Origin IATA or city name, e.g. LHR or 'London'" },
+      destino: { type: "string", description: "Destination IATA or city name, e.g. JFK or 'New York'" },
+      data: { type: "string", description: "Departure date: YYYY-MM-DD, DD/MM, 'hoje' or 'amanhã'" },
       adultos: { type: "integer", minimum: 1, maximum: 9 },
       direto: { type: "boolean" },
       limite: { type: "integer", minimum: 1, maximum: 20 },

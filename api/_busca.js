@@ -3,9 +3,9 @@
 
 const MARKER = "815994";
 const { tempoReal } = require("./_duffel");
+const { resolverLugar } = require("./_lugares");
 const { hojeBR, somarDias, normalizarData } = require("./_data");
 const PRECOS = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates";
-const LUGARES = "https://autocomplete.travelpayouts.com/places2";
 const CUSTO_HORA = 50; // R$ por hora de viagem, usado no "melhor custo-benefício"
 const CUSTO_ESCALA = 100; // R$ de penalidade por escala
 
@@ -15,25 +15,6 @@ class ErroBusca extends Error {
     this.status = status;
     this.dica = dica;
   }
-}
-
-const cacheLugar = new Map();
-
-// "São Paulo" -> "SAO"; "GRU" -> "GRU"
-async function resolverLugar(texto) {
-  const t = String(texto || "").trim();
-  if (!t) return null;
-  if (/^[A-Za-z]{3}$/.test(t)) return { codigo: t.toUpperCase(), nome: t.toUpperCase() };
-  const chave = t.toLowerCase();
-  if (cacheLugar.has(chave)) return cacheLugar.get(chave);
-  const url = `${LUGARES}?term=${encodeURIComponent(t)}&locale=pt&types[]=city&types[]=airport`;
-  const r = await fetch(url);
-  if (!r.ok) return null;
-  const lista = await r.json();
-  const p = Array.isArray(lista) && lista[0];
-  const lugar = p ? { codigo: p.code, nome: p.name || p.city_name || p.code } : null;
-  cacheLugar.set(chave, lugar);
-  return lugar;
 }
 
 // "São Paulo para Rio 17/12" -> { origem, destino, data }
@@ -175,6 +156,10 @@ async function buscar(entrada, token) {
       ? {
           tipo_preco: "tempo_real",
           modo: real.modo,
+          aviso:
+            real.modo === "teste"
+              ? "Ofertas em modo de teste: companhia e preços simulados pela Duffel. O preço real está no link do Aviasales."
+              : undefined,
           consultado_em: new Date().toISOString(),
           valida_ate: maisBarato && maisBarato.valida_ate,
           revalidar_antes_de_comprar: true,
@@ -193,7 +178,7 @@ async function buscar(entrada, token) {
     outras_datas: outrasDatas,
     opcoes_do_dia: doDia.slice(0, 10),
     fonte: real
-      ? "Data pedida: tempo real (reservável aqui). Datas próximas: cache de buscas recentes do Aviasales."
+      ? `Data pedida: tempo real (reservável aqui)${real.modo === "teste" ? " — modo de teste, oferta simulada" : ""}. Datas próximas: cache de buscas recentes do Aviasales.`
       : "Cache de buscas recentes do Aviasales. Preço final confirmado no link.",
   };
 }
