@@ -21,6 +21,7 @@ GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-1
 
 1. GET https://voobarato-ten.vercel.app/api/ofertas?origem=LHR&destino=JFK&data=2026-12-20&adultos=1
    Ofertas em tempo real com oferta_id, preço, valida_ate, reembolsavel/alteravel e passageiros_ids.
+   Aceita cidade ou IATA. Se o tempo real falhar, devolve opções do cache do Aviasales com modo "afiliado".
 2. POST https://voobarato-ten.vercel.app/api/reservar
    {"oferta_id":"off_...","passageiros":[{"id":"pas_...","nome":"Ana","sobrenome":"Silva","nascimento":"1990-05-10","genero":"f","email":"ana@exemplo.com","telefone":"+5511999999999"}]}
    Revalida o preço e emite a passagem. Devolve codigo_reserva.
@@ -46,6 +47,7 @@ Agentes que assinam as requisições com Web Bot Auth (cabeçalhos Signature, Si
 ## Sobre o preço
 
 O campo "oferta" traz tipo_preco ("estimado"), consultado_em e revalidar_antes_de_comprar. Sempre revalide antes de pagar.
+Em modo de teste, as ofertas vêm marcadas com teste:true e um aviso; o preço real está no link de afiliado.
 
 ## Dicas para agentes
 
@@ -55,4 +57,4 @@ O campo "oferta" traz tipo_preco ("estimado"), consultado_em e revalidar_antes_d
 
 ## Transparência
 
-Cada conexão, busca e reserva é registrada (data, país, tipo de cliente) para medir o uso por agentes. Dados de passageiros não são gravados no registro.
+Cada conexão, busca e reserva é registrada (data, país, tipo de cliente) para medir o uso por agentes. Cliques no link de compra também são registrados (origem, destino, data). Dados de passageiros não são gravados no registro.

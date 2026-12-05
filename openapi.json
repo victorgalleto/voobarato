@@ -146,6 +146,61 @@
           }
         }
       }
+    },
+    "/api/ofertas": {
+      "get": {
+        "operationId": "buscarOfertasReservaveis",
+        "summary": "Ofertas reserváveis em tempo real; aceita cidade ou IATA; se o tempo real falhar, devolve opções do afiliado com modo afiliado",
+        "parameters": [
+          {
+            "name": "origem",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Cidade ou IATA, ex.: 'São Paulo' ou 'GRU'"
+          },
+          {
+            "name": "destino",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Cidade ou IATA, ex.: 'Rio' ou 'GIG'"
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "AAAA-MM-DD, DD/MM, 'hoje' ou 'amanhã'"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Ofertas com oferta_id, preço, valida_ate e passageiros_ids" },
+          "400": { "description": "Parâmetro inválido; o campo 'dica' explica como corrigir" }
+        }
+      }
+    },
+    "/api/clique": {
+      "get": {
+        "operationId": "registrarClique",
+        "summary": "Registra o clique no link de compra e redireciona (302) para o vendedor",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Link do vendedor (só Aviasales)"
+          },
+          { "name": "origem", "in": "query", "schema": { "type": "string" } },
+          { "name": "destino", "in": "query", "schema": { "type": "string" } },
+          { "name": "data", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "302": { "description": "Redireciona para o vendedor" },
+          "400": { "description": "URL inválida ou destino não permitido" }
+        }
+      }
     }
   },
   "components": {

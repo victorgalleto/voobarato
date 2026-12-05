@@ -25,7 +25,24 @@ function interpretarTexto(q) {
   return { origem: m[1], destino: m[2], data: m[3] };
 }
 
+const SITE = "https://voobarato-ten.vercel.app";
+
+// Link de compra passa por /api/clique, que registra o clique e redireciona
+// para o vendedor — sem mudar o destino nem o marcador de afiliado.
+function linkRastreado(url, v) {
+  const p = new URLSearchParams({
+    url,
+    origem: v.origin || "",
+    destino: v.destination || "",
+    data: String(v.departure_at || "").slice(0, 10),
+  });
+  return `${SITE}/api/clique?${p}`;
+}
+
 function compactar(v, moeda) {
+  const direto = v.link
+    ? `https://www.aviasales.com${v.link}${v.link.includes("?") ? "&" : "?"}marker=${MARKER}&currency=${moeda}&locale=pt_br`
+    : null;
   return {
     preco: v.price,
     moeda: moeda.toUpperCase(),
@@ -37,9 +54,8 @@ function compactar(v, moeda) {
     volta: v.return_at || undefined,
     duracao_min: v.duration_to ?? v.duration ?? null,
     escalas: v.transfers,
-    link: v.link
-      ? `https://www.aviasales.com${v.link}${v.link.includes("?") ? "&" : "?"}marker=${MARKER}&currency=${moeda}&locale=pt_br`
-      : null,
+    link: direto ? linkRastreado(direto, v) : null,
+    link_direto: direto,
   };
 }
 

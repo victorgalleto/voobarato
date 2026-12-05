@@ -70,6 +70,45 @@ function resumirOferta(o) {
   };
 }
 
+// Quando a Duffel falha (ou não tem oferta), devolve o cache do Aviasales
+// em vez de erro — o agente sempre recebe algo comprável, marcado como afiliado.
+// O require é preguiçoso para não criar import circular (_busca.js usa _duffel.js).
+async function fallbackAfiliado({ origem, destino, data, motivo }) {
+  const tokenTp = process.env.TRAVELPAYOUTS_TOKEN;
+  if (!tokenTp) return null;
+  let r;
+  try {
+    const { buscar } = require("./_busca");
+    r = await buscar({ origem, destino, data, moeda: "usd", flex: 0 }, tokenTp);
+  } catch {
+    return null;
+  }
+  const opcoes = (r.opcoes_do_dia || []).slice(0, 10).map((v) => ({
+    preco: v.preco,
+    moeda: v.moeda,
+    cia: v.cia,
+    voo: v.voo,
+    de: v.de,
+    para: v.para,
+    saida: v.saida,
+    volta: v.volta,
+    duracao_min: v.duracao_min,
+    escalas: v.escalas,
+    link: v.link,
+    fonte: "afiliado",
+  }));
+  if (!opcoes.length) return null;
+  return {
+    ok: true,
+    modo: "afiliado",
+    fallback: true,
+    aviso: `Tempo real indisponível (${motivo}). Preços do cache do Aviasales; o preço final é confirmado no vendedor.`,
+    resumo: r.resumo,
+    ofertas: opcoes,
+    como_comprar: "Abra o 'link' da opção escolhida; o preço final é confirmado no vendedor antes do pagamento.",
+  };
+}
+
 // Busca ofertas reserváveis em tempo real.
 // Aceita IATA (LHR) ou nome da cidade ("São Paulo" -> GRU, "Rio" -> GIG).
 async function buscarOfertas({ origem, destino, data, adultos = 1, direto = false, limite = 5 }) {
@@ -82,12 +121,22 @@ async function buscarOfertas({ origem, destino, data, adultos = 1, direto = fals
   const n = Math.min(Math.max(parseInt(adultos, 10) || 1, 1), 9);
   const ehTeste = token().teste;
 
-  const req = await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
-    slices: [{ origin: origemCodigo, destination: destinoCodigo, departure_date: dataISO }],
-    passengers: Array.from({ length: n }, () => ({ type: "adult" })),
-    cabin_class: "economy",
-    ...(direto ? { max_connections: 0 } : {}),
-  });
+  const req = await (async () => {
+    try {
+      return await chamar("POST", "/air/offer_requests?return_offers=true&supplier_timeout=15000", {
+        slices: [{ origin: origemCodigo, destination: destinoCodigo, departure_date: dataISO }],
+        passengers: Array.from({ length: n }, () => ({ type: "adult" })),
+        cabin_class: "economy",
+        ...(direto ? { max_connections: 0 } : {}),
+      });
+    } catch (e) {
+      if (e instanceof ErroDuffel && e.status < 500) throw e; // erro de validação/config: não mascara
+      const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, motivo: e.message || "erro no fornecedor" });
+      if (fb) return { __fallback: fb };
+      throw e;
+    }
+  })();
+  if (req.__fallback) return req.__fallback;
 
   const agora = new Date();
   const ofertas = (req.offers || [])
@@ -96,6 +145,11 @@ async function buscarOfertas({ origem, destino, data, adultos = 1, direto = fals
     .map(resumirOferta)
     .filter((o) => !o.valida_ate || new Date(o.valida_ate) > agora) // nunca mostrar oferta vencida
     .map((o) => ({ ...o, teste: ehTeste }));
+
+  if (!ofertas.length) {
+    const fb = await fallbackAfiliado({ origem: origemCodigo, destino: destinoCodigo, data: dataISO, motivo: "sem ofertas em tempo real" });
+    if (fb) return fb;
+  }
 
   const resumoBase = ofertas.length
     ? `${ofertas.length} oferta(s) reservável(is) ${origemCodigo} → ${destinoCodigo} em ${dataISO}, a partir de ${ofertas[0].moeda} ${ofertas[0].preco}.`
