@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Guia gratuito Cliente que Volta, da comunidade Samurais do Delivery: o segredo que ninguém te conta pra puxar seu cliente do app pro seu canal direto. QR code na sacola, mensagem pós venda e roteiros prontos." />
+    <link rel="icon" href="data:," />
+    <title>Samurais do Delivery: Guia gratuito Cliente que Volta</title>
+    <style>
+      :root {
+        --bg: #f6f1e7;
+        --surface: #fffdf8;
+        --ink: #1c1917;
+        --muted: #5d564c;
+        --line: #e2d9c6;
+        --accent: #a96e08;
+        --accent-strong: #8f5c05;
+        --dark: #14120f;
+        --dark-2: #1d1a16;
+        --dark-line: #37312a;
+        --cream: #f5efe3;
+        --cream-muted: #c9bda6;
+        --gold: #e8a33d;
+        --gold-hover: #f2b354;
+        --error: #b3372a;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121110;
+          --surface: #1b1917;
+          --ink: #f3ede2;
+          --muted: #b3a893;
+          --line: #2e2a25;
+          --accent: #e8a33d;
+          --accent-strong: #f2b354;
+          --error: #ef8a7a;
+        }
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, p, ul, figure { margin: 0; }
+      ul { padding: 0; list-style: none; }
+      img { display: block; max-width: 100%; }
+      a { color: inherit; }
+      .serif { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        font-weight: 800; text-decoration: none; text-align: center;
+        border: 0; cursor: pointer;
+        border-radius: var(--radius);
+        transition: background .15s ease, transform .15s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        position: relative;
+        background: var(--dark);
+        color: var(--cream);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: url("assets/sushi.jpg") right center / cover no-repeat;
+      }
+      .hero::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(16,13,10,.96) 0%, rgba(16,13,10,.90) 46%, rgba(16,13,10,.45) 78%, rgba(16,13,10,.35) 100%);
+      }
+      .hero-inner {
+        position: relative; z-index: 1;
+        padding: 60px 0 68px;
+        max-width: 660px;
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 13px; font-weight: 700;
+        letter-spacing: .28em; text-transform: uppercase;
+        margin-bottom: 22px;
+      }
+      .hero h1 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(38px, 7.6vw, 62px);
+        line-height: 1.1;
+        letter-spacing: -.01em;
+      }
+      .hero h1 .gold { color: var(--gold); }
+      .hero-secret {
+        margin-top: 30px;
+        border-top: 1px solid rgba(232,163,61,.35);
+        padding-top: 24px;
+      }
+      .hero-secret .line {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(26px, 5.4vw, 38px);
+        line-height: 1.2;
+        color: var(--cream);
+      }
+      .hero-secret .line span { color: var(--gold); }
+      .hero-secret .sub {
+        color: var(--cream-muted);
+        font-size: clamp(17px, 3.6vw, 19px);
+        margin-top: 10px;
+        max-width: 30em;
+      }
+      .hero-lede {
+        color: var(--cream-muted);
+        font-size: 18px;
+        max-width: 34em;
+        margin-top: 18px;
+      }
+      .hero-lede strong { color: var(--cream); }
+      .btn-big {
+        background: var(--gold); color: #211503;
+        font-size: 19px; letter-spacing: .02em;
+        padding: 19px 30px; min-height: 62px;
+        margin-top: 30px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45);
+        width: 100%;
+      }
+      @media (min-width: 560px) { .btn-big { width: auto; } }
+      .btn-big:hover { background: var(--gold-hover); }
+      .hero-meta {
+        margin-top: 16px;
+        color: var(--cream-muted);
+        font-size: 15px;
+      }
+      .hero-meta .was { text-decoration: line-through; }
+      .hero-meta strong { color: var(--cream); font-weight: 700; }
+
+      /* ---------- SEGREDO ---------- */
+      .secret { padding: 54px 0 64px; }
+      .secret-grid {
+        display: grid; gap: 34px;
+        grid-template-columns: 1fr;
+        align-items: center;
+      }
+      @media (min-width: 860px) { .secret-grid { grid-template-columns: 1fr 400px; gap: 54px; } }
+      .kicker {
+        color: var(--accent);
+        font-size: 13px; font-weight: 700;
+        letter-spacing: .24em; text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      .secret h2, .contents h2, .community h2, .warning h2 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: clamp(30px, 5.6vw, 40px);
+        font-weight: 700; line-height: 1.15;
+      }
+      .secret p { color: var(--muted); font-size: 18px; margin-top: 16px; max-width: 32em; }
+      .secret p strong { color: var(--ink); }
+      .secret img {
+        border-radius: var(--radius);
+        width: 100%; height: auto;
+        box-shadow: 0 18px 40px rgba(20,16,8,.28);
+      }
+      .text-link {
+        display: inline-block; margin-top: 20px;
+        color: var(--accent); font-weight: 700; text-decoration: none;
+        padding: 8px 0; min-height: 36px;
+      }
+      .text-link:hover { color: var(--accent-strong); text-decoration: underline; }
+
+      /* ---------- CONTENTS ---------- */
+      .contents { padding: 10px 0 64px; }
+      .contents-grid {
+        display: grid; gap: 34px;
+        grid-template-columns: 1fr;
+        align-items: center;
+      }
+      @media (min-width: 860px) { .contents-grid { grid-template-columns: 400px 1fr; gap: 54px; } }
+      .cover {
+        border-radius: 10px;
+        box-shadow: 0 24px 50px rgba(20,16,8,.35);
+        border: 1px solid rgba(0,0,0,.25);
+        width: 100%; height: auto;
+      }
+      .contents-list { margin-top: 22px; }
+      .contents-list li {
+        display: flex; gap: 13px; align-items: flex-start;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 17.5px;
+      }
+      .contents-list li:last-child { border-bottom: 0; }
+      .contents-list svg { flex: 0 0 auto; margin-top: 3px; }
+      .contents-list strong { font-weight: 700; }
+
+      /* ---------- PROVA REAL ---------- */
+      .proof { padding: 6px 0 64px; }
+      .proof h2 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: clamp(30px, 5.6vw, 40px);
+        font-weight: 700; line-height: 1.15;
+      }
+      .proof .intro { color: var(--muted); font-size: 18px; margin-top: 14px; max-width: 36em; }
+      .proof .intro strong { color: var(--ink); }
+      .proof-grid {
+        display: grid; gap: 20px;
+        grid-template-columns: 1fr;
+        margin-top: 28px;
+      }
+      @media (min-width: 860px) { .proof-grid { grid-template-columns: 1fr 1fr; gap: 24px; } }
+      .case {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 26px 24px;
+      }
+      .case .who {
+        font-size: 13px; font-weight: 700;
+        letter-spacing: .18em; text-transform: uppercase;
+        color: var(--accent);
+      }
+      .case .big {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(30px, 5vw, 40px);
+        line-height: 1.15;
+        margin-top: 12px;
+      }
+      .case .big span { color: var(--accent); }
+      .case p { color: var(--muted); font-size: 16.5px; margin-top: 12px; }
+      .case p strong { color: var(--ink); }
+      .case .src { margin-top: 16px; font-size: 14px; }
+      .case .src a {
+        color: var(--accent); font-weight: 700; text-decoration: none;
+        display: inline-block; padding: 6px 0; min-height: 32px;
+      }
+      .case .src a:hover { text-decoration: underline; }
+
+      /* ---------- COMENTA SUSHI ---------- */
+      .comenta {
+        background: var(--dark);
+        color: var(--cream);
+        padding: 54px 0 58px;
+        text-align: center;
+      }
+      .comenta h2 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: clamp(30px, 5.6vw, 42px);
+        font-weight: 700; line-height: 1.15;
+      }
+      .comenta h2 span { color: var(--gold); }
+      .comenta p {
+        color: var(--cream-muted);
+        font-size: 18px;
+        margin: 14px auto 0;
+        max-width: 34em;
+      }
+      .comenta p strong { color: var(--cream); }
+      .comenta .btn-big { margin-top: 26px; }
+
+      /* ---------- IMAGE BAND ---------- */
+      .band {
+        position: relative;
+        overflow: hidden;
+        background: var(--dark);
+      }
+      .band img { width: 100%; height: auto; }
+      .band::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(0deg, rgba(16,13,10,.72) 0%, rgba(16,13,10,.12) 55%, rgba(16,13,10,0) 100%);
+      }
+      .band p {
+        position: absolute; z-index: 1;
+        left: 20px; right: 20px; bottom: 26px;
+        text-align: center;
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(26px, 5.4vw, 42px);
+        line-height: 1.15;
+        color: var(--cream);
+      }
+      .band p span { color: var(--gold); }
+
+      /* ---------- AVISO / QUEM NÃO DEVERIA ---------- */
+      .warning { padding: 62px 0 68px; }
+      .warning-grid {
+        display: grid; gap: 34px;
+        grid-template-columns: 1fr;
+        align-items: center;
+      }
+      @media (min-width: 860px) { .warning-grid { grid-template-columns: 1fr 400px; gap: 54px; } }
+      .warning .kicker { color: var(--error); }
+      .warning .intro { color: var(--muted); font-size: 18px; margin-top: 14px; max-width: 32em; }
+      .warning .intro strong { color: var(--ink); }
+      .x-list { margin-top: 20px; }
+      .x-list li {
+        display: flex; gap: 13px; align-items: flex-start;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 17.5px;
+      }
+      .x-list svg { flex: 0 0 auto; margin-top: 2px; color: var(--error); }
+      .fit-title {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: 24px; font-weight: 700;
+        margin-top: 28px;
+      }
+      .fit-list { margin-top: 12px; }
+      .fit-list li {
+        display: flex; gap: 13px; align-items: flex-start;
+        padding: 8px 0;
+        font-size: 17.5px;
+      }
+      .fit-list svg { flex: 0 0 auto; margin-top: 3px; }
+      .warning img {
+        border-radius: var(--radius);
+        width: 100%; height: auto;
+        box-shadow: 0 18px 40px rgba(20,16,8,.28);
+      }
+
+      /* ---------- COMMUNITY ---------- */
+      .community { padding: 0 0 68px; }
+      .community-grid {
+        display: grid; gap: 30px;
+        grid-template-columns: 1fr;
+        align-items: center;
+      }
+      @media (min-width: 860px) { .community-grid { grid-template-columns: 1fr 440px; gap: 54px; } }
+      .community p { color: var(--muted); font-size: 18px; margin-top: 16px; max-width: 32em; }
+      .community p strong { color: var(--ink); }
+      .community img {
+        border-radius: var(--radius);
+        width: 100%; height: auto;
+        box-shadow: 0 18px 40px rgba(20,16,8,.28);
+      }
+
+      /* ---------- FORM ---------- */
+      .signup {
+        background: var(--dark);
+        color: var(--cream);
+        padding: 64px 0 72px;
+      }
+      .signup-box { max-width: 560px; margin: 0 auto; }
+      .signup h2 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: clamp(32px, 6vw, 44px);
+        font-weight: 700; line-height: 1.12;
+        text-align: center;
+      }
+      .signup .sub {
+        text-align: center; color: var(--cream-muted);
+        font-size: 18px; margin-top: 12px;
+      }
+      .price-anchor {
+        text-align: center;
+        margin-top: 30px;
+        padding: 22px 18px;
+        border: 1px solid rgba(232,163,61,.4);
+        border-radius: var(--radius);
+        background: var(--dark-2);
+      }
+      .price-anchor .was {
+        display: block;
+        color: var(--cream-muted);
+        font-size: 19px;
+      }
+      .price-anchor .was s { text-decoration-thickness: 2px; }
+      .price-anchor .now {
+        display: block;
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(40px, 8vw, 54px);
+        line-height: 1.1;
+        color: var(--gold);
+        margin-top: 4px;
+      }
+      .price-anchor .note { color: var(--cream-muted); font-size: 15px; margin-top: 6px; }
+      .btn-download-big {
+        background: var(--gold); color: #211503;
+        font-size: 20px; letter-spacing: .02em;
+        width: 100%; padding: 21px 24px; min-height: 68px;
+        margin-top: 26px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45);
+      }
+      .btn-download-big:hover { background: var(--gold-hover); }
+      form { margin-top: 30px; }
+      form.collapsed { display: none; }
+      .field { margin-bottom: 18px; }
+      label {
+        display: block; font-weight: 700; font-size: 15.5px;
+        margin-bottom: 8px; color: var(--cream);
+      }
+      input {
+        width: 100%; box-sizing: border-box;
+        min-height: 56px;
+        padding: 14px 16px;
+        font: inherit; font-size: 17px;
+        color: var(--cream);
+        background: var(--dark-2);
+        border: 1.5px solid var(--dark-line);
+        border-radius: 10px;
+      }
+      input::placeholder { color: #8d8172; }
+      input:focus {
+        outline: 3px solid rgba(232,163,61,.45);
+        border-color: var(--gold);
+      }
+      input[aria-invalid="true"] { border-color: #e0685a; }
+      .error {
+        display: none;
+        color: #f0927f; font-size: 14.5px; margin-top: 7px;
+      }
+      .error.show { display: block; }
+      .btn-submit {
+        background: var(--gold); color: #211503;
+        font-size: 19px; letter-spacing: .02em;
+        width: 100%; padding: 19px 24px; min-height: 64px;
+        margin-top: 6px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45);
+      }
+      .btn-submit:hover { background: var(--gold-hover); }
+      .btn-submit:disabled { opacity: .65; cursor: wait; }
+      .form-error {
+        text-align: center;
+        margin: 0 0 14px;
+      }
+      .form-error a { color: inherit; font-weight: 700; text-decoration: underline; }
+      .fineprint {
+        text-align: center; color: var(--cream-muted);
+        font-size: 14px; margin-top: 15px;
+      }
+
+      /* success */
+      .success { display: none; text-align: center; margin-top: 30px; }
+      .success.show { display: block; }
+      .success .check {
+        width: 62px; height: 62px; margin: 0 auto 18px;
+        border-radius: 50%;
+        background: rgba(232,163,61,.16);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .success h3 {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: 30px; font-weight: 700;
+      }
+      .success p { color: var(--cream-muted); margin-top: 10px; font-size: 17px; }
+      .btn-download {
+        background: var(--gold); color: #211503;
+        font-size: 18.5px;
+        width: 100%; padding: 18px 24px; min-height: 62px;
+        margin-top: 22px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.45);
+      }
+      .btn-download:hover { background: var(--gold-hover); }
+      /* ---------- FOOTER ---------- */
+      footer {
+        padding: 30px 0 40px;
+        color: var(--muted); font-size: 14.5px;
+      }
+      .footer-inner {
+        display: flex; flex-wrap: wrap; gap: 8px 26px;
+        align-items: center; justify-content: space-between;
+        border-top: 1px solid var(--line); padding-top: 24px;
+      }
+      footer a { color: var(--accent); font-weight: 700; text-decoration: none; display: inline-block; padding: 8px 0; min-height: 36px; }
+      footer a:hover { text-decoration: underline; }
+
+      /* ---------- STICKY CTA (mobile) ---------- */
+      .sticky-cta {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+        background: rgba(18,15,12,.94);
+        backdrop-filter: blur(8px);
+        transform: translateY(110%);
+        transition: transform .25s ease;
+      }
+      .sticky-cta.show { transform: translateY(0); }
+      .sticky-cta a {
+        display: flex; align-items: center; justify-content: center;
+        background: var(--gold); color: #211503;
+        font-weight: 800; font-size: 17.5px; text-decoration: none;
+        min-height: 56px; border-radius: 12px;
+      }
+      @media (min-width: 760px) { .sticky-cta { display: none; } }
+      @media (max-width: 759px) { body { padding-bottom: 84px; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .btn, .sticky-cta { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-inner">
+          <p class="eyebrow">Samurais do Delivery · Guia secreto e gratuito</p>
+          <h1>Roube legalmente o seu cliente de volta do app. <span class="gold">Ele já é seu.</span></h1>
+          <div class="hero-secret">
+            <p class="line">Parece proibido. Parece <span>quase ilegal.</span></p>
+            <p class="sub">Mas é simples, é permitido e ninguém te conta: o cliente que pede pelo app pode passar a pedir direto de você.</p>
+          </div>
+          <p class="hero-lede">Em 8 páginas, sem enrolação, o segredo escondido pra puxar esse cliente pro seu WhatsApp: <strong>QR code na sacola, mensagem pós venda e um motivo real pra ele voltar pelo direto.</strong></p>
+          <a class="btn btn-big" href="#cadastro" data-expand-form>
+            QUERO O GUIA GRÁTIS
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <p class="hero-meta"><span class="was">De R$ 97</span> por <strong>R$ 0, grátis</strong> · PDF de 8 páginas · Direto ao ponto</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- O SEGREDO -->
+    <section class="secret">
+      <div class="wrap">
+        <div class="secret-grid">
+          <div>
+            <p class="kicker">O segredo que ninguém te conta</p>
+            <h2>O app esconde o caminho. O guia revela.</h2>
+            <p>Você fez o sushi. Você conquistou o cliente. <strong>Ele já é seu.</strong></p>
+            <p>O segredo não é desconto. É o caminho: um QR code dentro da sacola, uma mensagem certa logo depois da entrega e um combo que faz ele lembrar de você na próxima fome.</p>
+            <p>Simples assim. Tão bom que parece que não deveria ser de graça. Mas é.</p>
+            <a class="text-link" href="#cadastro" data-expand-form>Descobrir no guia →</a>
+          </div>
+          <img src="assets/montando-sushi.jpg" alt="Mãos de sushiman montando um nigiri de salmão na cozinha" width="1100" height="1648" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVA REAL -->
+    <section class="proof">
+      <div class="wrap">
+        <p class="kicker">Prova real, de dono pra dono</p>
+        <h2>Não é teoria. Dono de sushi já fez isso.</h2>
+        <p class="intro">Este guia é a <strong>única isca dos Samurais</strong>, porque é o caminho que já funcionou lá fora. Dois casos reais de comida japonesa, com os números de quem vendeu:</p>
+        <div class="proof-grid">
+          <article class="case">
+            <p class="who">Sushi Me Roll'n · Estados Unidos</p>
+            <p class="big">De US$ 1 mil para <span>US$ 10 mil por mês</span></p>
+            <p>Levou os pedidos dos apps para <strong>site e app próprios</strong>. As vendas diretas online multiplicaram por dez, seguindo exatamente o caminho deste guia: tirar o cliente do marketplace e trazer pro canal direto.</p>
+            <p class="src">Caso publicado pelo fornecedor da plataforma: <a href="https://owner.com/case-studies/sushi-me-rollin" target="_blank" rel="noopener">owner.com</a></p>
+          </article>
+          <article class="case">
+            <p class="who">Sushi Home · Pedidos online</p>
+            <p class="big"><span>50 pedidos</span> em pouco mais de 10 dias</p>
+            <p>Ofereceu <strong>15% de desconto no primeiro pedido online</strong>, antes mesmo de abrir as portas. Resultado: 50 pedidos diretos em pouco mais de 10 dias. É a oferta do 1º pedido direto, aplicada do jeito certo.</p>
+            <p class="src">Caso publicado pelo fornecedor da plataforma: <a href="https://www.upmenu.com/case-studies/promote-your-online-food-ordering-system-just-like-the-manager-of-sushi-home" target="_blank" rel="noopener">upmenu.com</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- O QUE VOCÊ VAI DESCOBRIR -->
+    <section class="contents">
+      <div class="wrap">
+        <div class="contents-grid">
+          <figure>
+            <img class="cover" src="assets/capa-guia.png" alt="Capa do guia Cliente que Volta, da comunidade Samurais do Delivery" width="1240" height="1180" loading="lazy" />
+          </figure>
+          <div>
+            <h2>O que você vai descobrir</h2>
+            <ul class="contents-list">
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>O QR code da sacola:</strong> o truque escondido que leva o cliente pro seu WhatsApp</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>A mensagem pós venda:</strong> o texto exato pra enviar logo depois da entrega</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>A oferta do 1º pedido direto:</strong> o benefício certo pra ele trocar o app pelo seu WhatsApp, como os 15% que renderam 50 pedidos ao Sushi Home</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>O combo de recorrência:</strong> como fazer ele voltar toda semana pelo direto</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>Roteiros de reativação:</strong> mensagens prontas pra acordar quem sumiu</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><strong>Checklist de 7 dias</strong> pra começar esta semana</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA DE IMAGEM -->
+    <section class="band" aria-label="Combinado de sushi">
+      <img src="assets/combinado-pedra.jpg" alt="Combinado de sushi, nigiris e sashimis em prato de pedra escura, visto de cima" width="1599" height="1066" loading="lazy" />
+      <p>Seu sushi. Seu cliente. <span>Seu canal direto.</span></p>
+    </section>
+
+    <!-- AVISO: QUEM NÃO DEVERIA BAIXAR -->
+    <section class="warning">
+      <div class="wrap">
+        <div class="warning-grid">
+          <div>
+            <p class="kicker">Aviso</p>
+            <h2>Quem NÃO deveria baixar este guia</h2>
+            <p class="intro">Eu seria um mentiroso se dissesse que este guia é pra todo mundo. <strong>Não é.</strong> Não baixe se você:</p>
+            <ul class="x-list">
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <span>Está <strong>feliz sendo refém do app</strong>, sem nem ter o contato do seu próprio cliente.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <span><strong>Não vende por delivery.</strong> O guia é só pra cozinha asiática que entrega.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                <span>Quer <strong>truque mágico</strong>, sem colocar nada em prática na sua operação.</span>
+              </li>
+            </ul>
+            <p class="fit-title">Este guia É pra você se:</p>
+            <ul class="fit-list">
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Você vende sushi ou comida japonesa por delivery.</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Seu cliente pede pelo app e você nem tem o contato dele.</span>
+              </li>
+              <li>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Você quer puxar esse cliente pro seu WhatsApp e vender direto.</span>
+              </li>
+            </ul>
+          </div>
+          <img src="assets/embalagem.jpg" alt="Combinado de sushi em embalagem de delivery, com sacola de papel e potes de shoyu" width="1536" height="1024" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- COMUNIDADE -->
+    <section class="community">
+      <div class="wrap">
+        <div class="community-grid">
+          <div>
+            <h2>Você entra pros Samurais</h2>
+            <p><strong>Samurais do Delivery:</strong> donos de cozinha asiática que pararam de entregar o próprio cliente pro app.</p>
+            <p>Quem baixa o guia entra pro clã e recebe os próximos segredos pra vender direto, sem depender do marketplace.</p>
+            <p>Tem dono que chama esse movimento de <strong>máfia do sushi</strong>. A gente chama de Samurais: mesmo clã, mesma ideia, puxar o cliente pro direto.</p>
+            <p>Comunidade da <strong>Mimeclip</strong>, produzimos conteúdo e anúncios pra quem vende sushi no delivery.</p>
+            <a class="text-link" href="#cadastro" data-expand-form>Entrar e baixar o guia →</a>
+          </div>
+          <img src="assets/combinado-grande.jpg" alt="Combinado grande de sushi, nigiris e sashimis em prato redondo sobre fundo preto" width="864" height="1080" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- COMENTA SUSHI -->
+    <section class="comenta">
+      <div class="wrap">
+        <h2>No Instagram, comenta <span>SUSHI</span></h2>
+        <p>Em qualquer post da <strong>@mimeclip</strong>, comenta <strong>SUSHI</strong> que o guia chega no seu Direct. Chegou por aqui? Nem precisa esperar: baixa direto no cadastro abaixo.</p>
+        <a class="btn btn-big" href="#cadastro" data-expand-form>
+          QUERO O GUIA GRÁTIS
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- CADASTRO -->
+    <section class="signup" id="cadastro">
+      <div class="wrap">
+        <div class="signup-box">
+          <h2>Receba o guia agora</h2>
+          <p class="sub">Preencha aqui mesmo e baixe na hora. Menos de 1 minuto, ninguém precisa saber.</p>
+
+          <div class="price-anchor" id="price-anchor">
+            <span class="was">De <s>R$ 97</s></span>
+            <span class="now">R$ 0, GRÁTIS</span>
+            <p class="note">Hoje grátis. Bom demais pra parecer permitido. Baixe, leia e aplique esta semana.</p>
+          </div>
+
+          <button class="btn btn-download-big" id="reveal-btn" type="button">
+            BAIXAR O GUIA GRÁTIS
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 20h15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <form id="lead-form" class="collapsed" action="https://docs.google.com/forms/d/e/1FAIpQLScFl4QvLnCzE-ISIH03EPafQZZoJ1LTu_j5ubGNdWEgdhll2w/formResponse" method="POST" target="gform-frame" novalidate>
+            <div class="field">
+              <label for="nome">Seu nome</label>
+              <input id="nome" name="entry.181686725" type="text" autocomplete="name" placeholder="Ex.: Ana Souza" />
+              <p class="error" id="err-nome">Escreva seu nome pra gente te chamar direito.</p>
+            </div>
+            <div class="field">
+              <label for="email">Seu e-mail</label>
+              <input id="email" name="entry.904092191" type="email" autocomplete="email" inputmode="email" placeholder="voce@sushidacasa.com.br" />
+              <p class="error" id="err-email">Confira o e-mail, é nele que você entra pro clã.</p>
+            </div>
+            <div class="field">
+              <label for="instagram">Instagram da sua cozinha</label>
+              <input id="instagram" name="entry.1652526440" type="text" autocomplete="off" autocapitalize="none" placeholder="@sushidacasa" />
+              <p class="error" id="err-instagram">Escreva o @ da sua cozinha, ex.: @sushidacasa.</p>
+            </div>
+            <div class="field">
+              <label for="whatsapp">Seu WhatsApp (opcional)</label>
+              <input id="whatsapp" name="entry.1015545412" type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" />
+              <p class="error" id="err-whatsapp">Confira o WhatsApp, com DDD, ex.: (11) 99999-9999. Ou deixe em branco.</p>
+            </div>
+            <p class="error form-error" id="form-error" role="alert">Não foi possível enviar agora. Confira sua conexão e tente de novo, ou <a href="https://docs.google.com/forms/d/e/1FAIpQLScFl4QvLnCzE-ISIH03EPafQZZoJ1LTu_j5ubGNdWEgdhll2w/viewform" target="_blank" rel="noopener">abra o formulário aqui</a>.</p>
+            <button class="btn btn-submit" id="btn-submit" type="submit">RECEBER O GUIA GRÁTIS</button>
+            <p class="fineprint">Sem spam. Só conteúdo pra vender direto.</p>
+          </form>
+
+          <iframe id="gform-frame" name="gform-frame" title="Confirmação de envio do cadastro" style="display:none" aria-hidden="true" tabindex="-1"></iframe>
+
+          <div class="success" id="success" aria-live="polite">
+            <div class="check">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" stroke="#e8a33d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 id="success-title" tabindex="-1">Pronto!</h3>
+            <p>Cadastro recebido! Seu guia <strong style="color:var(--cream)">Cliente que Volta</strong> está liberado:</p>
+            <a class="btn btn-download" href="https://drive.google.com/file/d/18bvL_bQM0UdoOojto_d9xRiUNNBW9Nfc/view?usp=drivesdk" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 20h15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              BAIXAR O GUIA (PDF)
+            </a>
+            <p>Bem-vindo ao clã. Os próximos conteúdos dos Samurais chegam no seu e-mail.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-inner">
+          <span><strong>Samurais do Delivery</strong> · uma comunidade Mimeclip</span>
+          <span><a href="https://mimeclip.com">mimeclip.com</a> &nbsp;·&nbsp; @mimeclip no Instagram</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- STICKY CTA -->
+    <div class="sticky-cta" id="sticky-cta">
+      <a href="#cadastro" data-expand-form>QUERO O GUIA GRÁTIS</a>
+    </div>
+
+    <script>
+      (function () {
+        var form = document.getElementById('lead-form');
+        var success = document.getElementById('success');
+        var sticky = document.getElementById('sticky-cta');
+        var signup = document.getElementById('cadastro');
+        var revealBtn = document.getElementById('reveal-btn');
+        var priceAnchor = document.getElementById('price-anchor');
+        var frame = document.getElementById('gform-frame');
+        var submitBtn = document.getElementById('btn-submit');
+        var formError = document.getElementById('form-error');
+        var submitted = false;
+        var formVisible = false;
+        var awaiting = false;
+        var sendTimer = null;
+        var firstName = '';
+
+        function updateSticky() {
+          var past = window.scrollY > 420;
+          sticky.classList.toggle('show', past && !formVisible && !submitted);
+        }
+        window.addEventListener('scroll', updateSticky, { passive: true });
+        updateSticky();
+
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            formVisible = entries[0].isIntersecting;
+            updateSticky();
+          }, { threshold: 0.12 }).observe(signup);
+        }
+
+        function expandForm(focusFirst) {
+          if (submitted) return;
+          if (!form.classList.contains('collapsed')) return;
+          form.classList.remove('collapsed');
+          revealBtn.style.display = 'none';
+          if (focusFirst) {
+            setTimeout(function () { document.getElementById('nome').focus(); }, 350);
+          }
+        }
+        revealBtn.addEventListener('click', function () { expandForm(true); });
+
+        var ctas = document.querySelectorAll('a[data-expand-form]');
+        for (var i = 0; i < ctas.length; i++) {
+          ctas[i].addEventListener('click', function () { expandForm(false); });
+        }
+        if (window.location.hash === '#cadastro') { expandForm(false); }
+
+        function setError(input, errEl, bad) {
+          input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+          errEl.classList.toggle('show', bad);
+          return !bad;
+        }
+
+        form.addEventListener('submit', function (ev) {
+          var nome = document.getElementById('nome');
+          var email = document.getElementById('email');
+          var insta = document.getElementById('instagram');
+          var whats = document.getElementById('whatsapp');
+
+          var nomeVal = nome.value.trim();
+          var emailVal = email.value.trim();
+          var instaVal = insta.value.trim().replace(/\s+/g, '').replace(/^@+/, '');
+          var whatsVal = whats.value.trim();
+          var whatsDigits = whatsVal.replace(/\D/g, '');
+
+          var okNome = setError(nome, document.getElementById('err-nome'), nomeVal.length < 2);
+          var okEmail = setError(email, document.getElementById('err-email'), !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal));
+          var okInsta = setError(insta, document.getElementById('err-instagram'), !/^[A-Za-z0-9._]{2,30}$/.test(instaVal));
+          var okWhats = setError(whats, document.getElementById('err-whatsapp'), whatsVal.length > 0 && (whatsDigits.length < 10 || whatsDigits.length > 13));
+
+          if (!(okNome && okEmail && okInsta && okWhats)) {
+            ev.preventDefault();
+            var firstBad = !okNome ? nome : (!okEmail ? email : (!okInsta ? insta : whats));
+            firstBad.focus();
+            return;
+          }
+
+          nome.value = nomeVal;
+          email.value = emailVal;
+          insta.value = '@' + instaVal;
+          whats.value = whatsVal;
+          firstName = nomeVal.split(' ')[0];
+
+          formError.classList.remove('show');
+          awaiting = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'ENVIANDO…';
+
+          sendTimer = setTimeout(function () {
+            if (!awaiting) return;
+            awaiting = false;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'RECEBER O GUIA GRÁTIS';
+            formError.classList.add('show');
+          }, 12000);
+        });
+
+        frame.addEventListener('load', function () {
+          if (!awaiting) return;
+          awaiting = false;
+          if (sendTimer) { clearTimeout(sendTimer); sendTimer = null; }
+          submitted = true;
+          document.getElementById('success-title').textContent = 'Pronto, ' + firstName + '!';
+          form.style.display = 'none';
+          revealBtn.style.display = 'none';
+          priceAnchor.style.display = 'none';
+          success.classList.add('show');
+          updateSticky();
+          document.getElementById('success-title').focus();
+        });
+      })();
+    </script>
+  </body>
+</html>
