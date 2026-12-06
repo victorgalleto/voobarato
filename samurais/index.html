@@ -57,6 +57,54 @@
       .serif { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; }
       .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
+      /* ---------- DESTAQUES (estilo marca-texto do guia) ---------- */
+      .mark {
+        background: var(--gold);
+        color: #211503;
+        font-weight: 800;
+        padding: .04em .22em;
+        border-radius: 4px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .mark-red {
+        background: #f3d2cb;
+        color: #7e1f14;
+        font-weight: 800;
+        padding: .04em .22em;
+        border-radius: 4px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      @media (prefers-color-scheme: dark) {
+        .mark-red { background: #5a231b; color: #ffb4a3; }
+      }
+      .u-gold {
+        font-weight: 800;
+        color: inherit;
+        background-image: linear-gradient(transparent 62%, rgba(232,163,61,.55) 62%, rgba(232,163,61,.55) 94%, transparent 94%);
+      }
+      .big-word {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 1.22em;
+        line-height: 1.1;
+        color: var(--accent);
+        white-space: normal; /* mobile fix: nowrap overflowed 390px on long phrase */
+      }
+      @media (prefers-color-scheme: dark) { .big-word { color: var(--gold); } }
+      .punch {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 700;
+        font-size: clamp(24px, 4.6vw, 32px);
+        line-height: 1.2;
+        color: var(--ink);
+        margin-top: 22px;
+        max-width: 22em;
+      }
+      .punch .mark { font-size: 1.02em; }
+      .band p .mark, .comenta h2 .mark, .comenta p .mark { color: #211503; }
+
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 10px;
         font-weight: 800; text-decoration: none; text-align: center;
@@ -509,17 +557,17 @@
       <div class="wrap">
         <div class="hero-inner">
           <p class="eyebrow">Samurais do Delivery · Guia secreto e gratuito</p>
-          <h1>Roube legalmente o seu cliente de volta do app. <span class="gold">Ele já é seu.</span></h1>
+          <h1><span class="mark">Roube legalmente</span> o seu cliente de volta do app. <span class="gold">Ele já é seu.</span></h1>
           <div class="hero-secret">
             <p class="line">Parece proibido. Parece <span>quase ilegal.</span></p>
-            <p class="sub">Mas é simples, é permitido e ninguém te conta: o cliente que pede pelo app pode passar a pedir direto de você.</p>
+            <p class="sub">Mas é <strong style="color:var(--cream)">simples, permitido</strong> e ninguém te conta: quem pede pelo app pode passar a pedir <span class="mark">direto de você.</span></p>
           </div>
-          <p class="hero-lede">Em 8 páginas, sem enrolação, o segredo escondido pra puxar esse cliente pro seu WhatsApp: <strong>QR code na sacola, mensagem pós venda e um motivo real pra ele voltar pelo direto.</strong></p>
+          <p class="hero-lede">Em <strong>8 páginas, sem enrolação</strong>, o segredo pra puxar esse cliente pro seu WhatsApp: <span class="mark">QR code na sacola</span>, <span class="mark">mensagem pós venda</span> e um motivo real pra ele voltar pelo direto.</p>
           <a class="btn btn-big" href="#cadastro" data-expand-form>
             QUERO O GUIA GRÁTIS
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <p class="hero-meta"><span class="was">De R$ 97</span> por <strong>R$ 0, grátis</strong> · PDF de 8 páginas · Direto ao ponto</p>
+          <p class="hero-meta"><span class="was">De R$ 97</span> por <span class="mark">R$ 0, GRÁTIS</span> · PDF de 8 páginas · Direto ao ponto</p>
         </div>
       </div>
     </section>
@@ -530,10 +578,10 @@
         <div class="secret-grid">
           <div>
             <p class="kicker">O segredo que ninguém te conta</p>
-            <h2>O app esconde o caminho. O guia revela.</h2>
-            <p>Você fez o sushi. Você conquistou o cliente. <strong>Ele já é seu.</strong></p>
-            <p>O segredo não é desconto. É o caminho: um QR code dentro da sacola, uma mensagem certa logo depois da entrega e um combo que faz ele lembrar de você na próxima fome.</p>
-            <p>Simples assim. Tão bom que parece que não deveria ser de graça. Mas é.</p>
+            <h2>O app <span class="u-gold">esconde</span> o caminho. O guia <span class="big-word">revela.</span></h2>
+            <p class="punch">Você fez o sushi. Você conquistou o cliente. <span class="mark">Ele já é seu.</span></p>
+            <p>O segredo <strong>não é desconto</strong>. É o caminho: <span class="mark">QR code na sacola</span>, a <span class="u-gold">mensagem certa</span> logo depois da entrega e um combo que faz ele lembrar de você na próxima fome.</p>
+            <p>Tão bom que parece que <strong>não deveria ser de graça</strong>. Mas é.</p>
             <a class="text-link" href="#cadastro" data-expand-form>Descobrir no guia →</a>
           </div>
           <img src="/samurais/assets/montando-sushi.jpg" alt="Mãos de sushiman montando um nigiri de salmão na cozinha" width="1100" height="1648" loading="lazy" />
@@ -545,19 +593,19 @@
     <section class="proof">
       <div class="wrap">
         <p class="kicker">Prova real, de dono pra dono</p>
-        <h2>Não é teoria. Dono de sushi já fez isso.</h2>
-        <p class="intro">Este guia é a <strong>única isca dos Samurais</strong>, porque é o caminho que já funcionou lá fora. Dois casos reais de comida japonesa, com os números de quem vendeu:</p>
+        <h2>Não é teoria. <span class="big-word">Dono de sushi já fez isso.</span></h2>
+        <p class="intro">Dois casos reais de comida japonesa, com os <span class="mark">números de quem vendeu</span>:</p>
         <div class="proof-grid">
           <article class="case">
             <p class="who">Sushi Me Roll'n · Estados Unidos</p>
             <p class="big">De US$ 1 mil para <span>US$ 10 mil por mês</span></p>
-            <p>Levou os pedidos dos apps para <strong>site e app próprios</strong>. As vendas diretas online multiplicaram por dez, seguindo exatamente o caminho deste guia: tirar o cliente do marketplace e trazer pro canal direto.</p>
+            <p>Levou os pedidos dos apps pro <span class="mark">canal próprio</span>. Vendas diretas <strong>multiplicadas por dez</strong>, pelo caminho deste guia: tirar o cliente do marketplace e trazer pro direto.</p>
             <p class="src">Caso publicado pelo fornecedor da plataforma: <a href="https://owner.com/case-studies/sushi-me-rollin" target="_blank" rel="noopener">owner.com</a></p>
           </article>
           <article class="case">
             <p class="who">Sushi Home · Pedidos online</p>
             <p class="big"><span>50 pedidos</span> em pouco mais de 10 dias</p>
-            <p>Ofereceu <strong>15% de desconto no primeiro pedido online</strong>, antes mesmo de abrir as portas. Resultado: 50 pedidos diretos em pouco mais de 10 dias. É a oferta do 1º pedido direto, aplicada do jeito certo.</p>
+            <p>Ofereceu <span class="mark">15% no primeiro pedido online</span>, antes mesmo de abrir as portas. Resultado: <strong>50 pedidos diretos</strong> em pouco mais de 10 dias. É a oferta do 1º pedido direto, do jeito certo.</p>
             <p class="src">Caso publicado pelo fornecedor da plataforma: <a href="https://www.upmenu.com/case-studies/promote-your-online-food-ordering-system-just-like-the-manager-of-sushi-home" target="_blank" rel="noopener">upmenu.com</a></p>
           </article>
         </div>
@@ -572,31 +620,31 @@
             <img class="cover" src="/samurais/assets/capa-guia.png" alt="Capa do guia Cliente que Volta, da comunidade Samurais do Delivery" width="1240" height="1180" loading="lazy" />
           </figure>
           <div>
-            <h2>O que você vai descobrir</h2>
+            <h2>O que você vai <span class="big-word">descobrir</span></h2>
             <ul class="contents-list">
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>O QR code da sacola:</strong> o truque escondido que leva o cliente pro seu WhatsApp</span>
+                <span><strong><span class="mark">O QR code da sacola:</span></strong> o truque escondido que leva o cliente pro seu WhatsApp</span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>A mensagem pós venda:</strong> o texto exato pra enviar logo depois da entrega</span>
+                <span><strong><span class="mark">A mensagem pós venda:</span></strong> o <span class="u-gold">texto exato</span> pra enviar logo depois da entrega</span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>A oferta do 1º pedido direto:</strong> o benefício certo pra ele trocar o app pelo seu WhatsApp, como os 15% que renderam 50 pedidos ao Sushi Home</span>
+                <span><strong><span class="mark">A oferta do 1º pedido direto:</span></strong> o benefício certo pra ele trocar o app pelo seu WhatsApp, como os <strong>15% que renderam 50 pedidos</strong> ao Sushi Home</span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>O combo de recorrência:</strong> como fazer ele voltar toda semana pelo direto</span>
+                <span><strong><span class="mark">O combo de recorrência:</span></strong> como fazer ele voltar <span class="u-gold">toda semana</span> pelo direto</span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>Roteiros de reativação:</strong> mensagens prontas pra acordar quem sumiu</span>
+                <span><strong><span class="mark">Roteiros de reativação:</span></strong> mensagens prontas pra <span class="u-gold">acordar quem sumiu</span></span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span><strong>Checklist de 7 dias</strong> pra começar esta semana</span>
+                <span><strong><span class="mark">Checklist de 7 dias</span></strong> pra começar <strong>esta semana</strong></span>
               </li>
             </ul>
           </div>
@@ -607,7 +655,7 @@
     <!-- FAIXA DE IMAGEM -->
     <section class="band" aria-label="Combinado de sushi">
       <img src="/samurais/assets/combinado-pedra.jpg" alt="Combinado de sushi, nigiris e sashimis em prato de pedra escura, visto de cima" width="1599" height="1066" loading="lazy" />
-      <p>Seu sushi. Seu cliente. <span>Seu canal direto.</span></p>
+      <p>Seu sushi. Seu cliente. <span class="mark">Seu canal direto.</span></p>
     </section>
 
     <!-- AVISO: QUEM NÃO DEVERIA BAIXAR -->
@@ -616,23 +664,23 @@
         <div class="warning-grid">
           <div>
             <p class="kicker">Aviso</p>
-            <h2>Quem NÃO deveria baixar este guia</h2>
-            <p class="intro">Eu seria um mentiroso se dissesse que este guia é pra todo mundo. <strong>Não é.</strong> Não baixe se você:</p>
+            <h2>Quem <span class="mark-red">NÃO</span> deveria baixar este guia</h2>
+            <p class="intro">Este guia <strong>não é pra todo mundo</strong>. Não baixe se você:</p>
             <ul class="x-list">
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                <span>Está <strong>feliz sendo refém do app</strong>, sem nem ter o contato do seu próprio cliente.</span>
+                <span>Está feliz sendo <span class="mark-red">refém do app</span>, sem nem ter o contato do seu próprio cliente.</span>
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                <span><strong>Não vende por delivery.</strong> O guia é só pra cozinha asiática que entrega.</span>
+                <span><span class="mark-red">Não vende por delivery.</span> O guia é só pra cozinha asiática que entrega.</span>
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                <span>Quer <strong>truque mágico</strong>, sem colocar nada em prática na sua operação.</span>
+                <span>Quer <span class="mark-red">truque mágico</span>, sem colocar nada em prática na sua operação.</span>
               </li>
             </ul>
-            <p class="fit-title">Este guia É pra você se:</p>
+            <p class="fit-title">Este guia <span class="mark">É pra você</span> se:</p>
             <ul class="fit-list">
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -640,11 +688,11 @@
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Seu cliente pede pelo app e você nem tem o contato dele.</span>
+                <span>Seu cliente pede pelo app e você <span class="u-gold">nem tem o contato dele</span>.</span>
               </li>
               <li>
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e8a33d"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#211503" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Você quer puxar esse cliente pro seu WhatsApp e vender direto.</span>
+                <span>Você quer puxar esse cliente pro seu WhatsApp e <span class="mark">vender direto</span>.</span>
               </li>
             </ul>
           </div>
@@ -658,11 +706,10 @@
       <div class="wrap">
         <div class="community-grid">
           <div>
-            <h2>Você entra pros Samurais</h2>
-            <p><strong>Samurais do Delivery:</strong> donos de cozinha asiática que pararam de entregar o próprio cliente pro app.</p>
-            <p>Quem baixa o guia entra pro clã e recebe os próximos segredos pra vender direto, sem depender do marketplace.</p>
-            <p>Tem dono que chama esse movimento de <strong>máfia do sushi</strong>. A gente chama de Samurais: mesmo clã, mesma ideia, puxar o cliente pro direto.</p>
-            <p>Comunidade da <strong>Mimeclip</strong>, produzimos conteúdo e anúncios pra quem vende sushi no delivery.</p>
+            <h2>Você entra pros <span class="big-word">Samurais</span></h2>
+            <p class="punch">Donos de cozinha asiática que <span class="mark">pararam de entregar</span> o próprio cliente pro app.</p>
+            <p>Quem baixa entra pro clã e recebe os próximos segredos pra <strong>vender direto</strong>, sem depender do marketplace. Tem dono que chama de <span class="u-gold">máfia do sushi</span>. A gente chama de Samurais.</p>
+            <p>Comunidade da <strong>Mimeclip</strong>: conteúdo e anúncios pra quem vende sushi no delivery.</p>
             <a class="text-link" href="#cadastro" data-expand-form>Entrar e baixar o guia →</a>
           </div>
           <img src="/samurais/assets/combinado-grande.jpg" alt="Combinado grande de sushi, nigiris e sashimis em prato redondo sobre fundo preto" width="864" height="1080" loading="lazy" />
@@ -673,8 +720,8 @@
     <!-- COMENTA SUSHI -->
     <section class="comenta">
       <div class="wrap">
-        <h2>No Instagram, comenta <span>SUSHI</span></h2>
-        <p>Em qualquer post da <strong>@mimeclip</strong>, comenta <strong>SUSHI</strong> que o guia chega no seu Direct. Chegou por aqui? Nem precisa esperar: baixa direto no cadastro abaixo.</p>
+        <h2>No Instagram, comenta <span class="mark">SUSHI</span></h2>
+        <p>Em qualquer post da <strong>@mimeclip</strong>, comenta <span class="mark">SUSHI</span> que o guia chega no seu Direct. Chegou por aqui? <strong>Baixa direto</strong> no cadastro abaixo, sem esperar.</p>
         <a class="btn btn-big" href="#cadastro" data-expand-form>
           QUERO O GUIA GRÁTIS
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -686,13 +733,13 @@
     <section class="signup" id="cadastro">
       <div class="wrap">
         <div class="signup-box">
-          <h2>Receba o guia agora</h2>
-          <p class="sub">Preencha aqui mesmo e baixe na hora. Menos de 1 minuto, ninguém precisa saber.</p>
+          <h2>Receba o guia <span style="color:var(--gold)">agora</span></h2>
+          <p class="sub">Preencha aqui mesmo e <span class="mark">baixe na hora</span>. Menos de 1 minuto, ninguém precisa saber.</p>
 
           <div class="price-anchor" id="price-anchor">
             <span class="was">De <s>R$ 97</s></span>
             <span class="now">R$ 0, GRÁTIS</span>
-            <p class="note">Hoje grátis. Bom demais pra parecer permitido. Baixe, leia e aplique esta semana.</p>
+            <p class="note">Hoje grátis. Bom demais pra parecer permitido. <strong style="color:var(--cream)">Baixe, leia e aplique esta semana.</strong></p>
           </div>
 
           <button class="btn btn-download-big" id="reveal-btn" type="button">
