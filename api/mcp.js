@@ -26,7 +26,7 @@ const FERRAMENTA = {
       adultos: { type: "integer", minimum: 1, maximum: 9, description: "Number of adult passengers (default 1)" },
     },
   },
-  annotations: { readOnlyHint: true, openWorldHint: true },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 };
 
 const { buscarOfertas, reservar, consultarReserva } = require("./_duffel");
@@ -53,7 +53,7 @@ const FERRAMENTA_OFERTAS = {
     },
     required: ["origem", "destino", "data"],
   },
-  annotations: { readOnlyHint: true, openWorldHint: true },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
 };
 
 const FERRAMENTA_RESERVA = {
@@ -101,7 +101,7 @@ const FERRAMENTA_CONSULTA = {
     },
     required: ["pedido_id"],
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 };
 
 const EXECUTORES = {
