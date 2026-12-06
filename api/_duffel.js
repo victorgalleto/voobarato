@@ -251,10 +251,71 @@ async function reservar({ oferta_id, passageiros }) {
     resumo: `Passagem emitida. Código de reserva ${pedido.booking_reference}.`,
     codigo_reserva: pedido.booking_reference,
     pedido_id: pedido.id,
+    bilhetes: bilhetesDe(pedido),
     preco: margem(parseFloat(pedido.total_amount)),
     moeda: pedido.total_currency,
     cia: pedido.owner && pedido.owner.name,
     passageiros: (pedido.passengers || []).map((p) => `${p.given_name} ${p.family_name}`),
+  };
+}
+
+// Bilhetes eletrônicos emitidos (número do e-ticket por passageiro).
+function bilhetesDe(pedido) {
+  return (pedido.documents || [])
+    .filter((d) => d && d.type === "electronic_ticket")
+    .map((d) => d.unique_identifier)
+    .filter(Boolean);
+}
+
+// A Duffel não tem campo de status no pedido; deriva do cancelamento e do pagamento:
+// cancelada se cancelled_at; aguardando_pagamento se payment_status.awaiting_payment;
+// emitida nos demais casos (pago e bilhetes emitidos).
+function statusPedido(pedido) {
+  if (pedido.cancelled_at) return "cancelada";
+  if (pedido.payment_status && pedido.payment_status.awaiting_payment) return "aguardando_pagamento";
+  return "emitida";
+}
+
+// Prova de entrega: consulta o status ao vivo de uma reserva pelo pedido_id.
+// O robô comprador confere sozinho, sem e-mail, que a passagem existe e foi emitida.
+// O código de reserva (PNR) também pode ser conferido no site da companhia aérea.
+async function consultarReserva({ pedido_id }) {
+  if (!pedido_id || !String(pedido_id).startsWith("ord_"))
+    throw new ErroDuffel(400, "pedido_id inválido.", "Use o pedido_id devolvido por reservar_voo (começa com ord_).");
+  const pedido = await chamar("GET", `/air/orders/${encodeURIComponent(pedido_id)}`);
+  const status = statusPedido(pedido);
+  const codigos = (pedido.booking_references || [])
+    .map((b) => (typeof b === "string" ? b : b && b.booking_reference))
+    .filter(Boolean);
+  if (pedido.booking_reference && !codigos.includes(pedido.booking_reference)) codigos.unshift(pedido.booking_reference);
+  return {
+    ok: true,
+    modo: token().teste ? "teste" : "real",
+    resumo: `Reserva ${status}. Código de reserva ${pedido.booking_reference}.`,
+    pedido_id: pedido.id,
+    codigo_reserva: pedido.booking_reference,
+    codigos_reserva: codigos,
+    status,
+    pago: !(pedido.payment_status && pedido.payment_status.awaiting_payment),
+    bilhetes: bilhetesDe(pedido),
+    preco: margem(parseFloat(pedido.total_amount)),
+    moeda: pedido.total_currency,
+    cia: pedido.owner && pedido.owner.name,
+    passageiros: (pedido.passengers || []).map((p) => `${p.given_name} ${p.family_name}`),
+    voos: (pedido.slices || []).flatMap((s) =>
+      s.segments.map((seg) => ({
+        de: seg.origin.iata_code,
+        para: seg.destination.iata_code,
+        saida: seg.departing_at,
+        chegada: seg.arriving_at,
+        voo: `${seg.marketing_carrier.iata_code}${seg.marketing_carrier_flight_number}`,
+      }))
+    ),
+    cancelada_em: pedido.cancelled_at || null,
+    acoes_disponiveis: pedido.available_actions || [],
+    criado_em: pedido.created_at,
+    verificado_em: new Date().toISOString(),
+    como_verificar: "Confira o código de reserva no site da companhia aérea com o sobrenome do passageiro.",
   };
 }
 
@@ -301,4 +362,4 @@ async function tempoReal({ origem, destino, data, volta, adultos = 1, direto = f
   return { ofertas, passageiros_ids: (req.passengers || []).map((p) => p.id), modo: token().teste ? "teste" : "real" };
 }
 
-module.exports = { buscarOfertas, reservar, tempoReal, ErroDuffel };
+module.exports = { buscarOfertas, reservar, consultarReserva, tempoReal, ErroDuffel };

@@ -29,7 +29,7 @@ const FERRAMENTA = {
   annotations: { readOnlyHint: true, openWorldHint: true },
 };
 
-const { buscarOfertas, reservar } = require("./_duffel");
+const { buscarOfertas, reservar, consultarReserva } = require("./_duffel");
 
 const FERRAMENTA_OFERTAS = {
   name: "buscar_ofertas_reservaveis",
@@ -88,10 +88,27 @@ const FERRAMENTA_RESERVA = {
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
 };
 
+const FERRAMENTA_CONSULTA = {
+  name: "consultar_reserva",
+  title: "Check a booking's live status, PNR and tickets",
+  description:
+    "Proof of delivery for a booking made through this server. Pass the pedido_id returned by reservar_voo and get the live status (emitida, aguardando_pagamento or cancelada), the airline booking reference (PNR), the e-ticket numbers, price, flights and passengers. " +
+    "The PNR can also be verified on the airline's own website with the passenger's last name. Read-only, safe to call any time after booking.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      pedido_id: { type: "string", description: "Order id returned by reservar_voo, e.g. ord_00009hthhsUZ8W4LxQgkjo" },
+    },
+    required: ["pedido_id"],
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+};
+
 const EXECUTORES = {
   buscar_voos: (a) => buscar(a, process.env.TRAVELPAYOUTS_TOKEN),
   buscar_ofertas_reservaveis: (a) => buscarOfertas(a),
   reservar_voo: (a) => reservar(a),
+  consultar_reserva: (a) => consultarReserva(a),
 };
 
 function rpc(id, result) {
@@ -104,6 +121,7 @@ function rpcErro(id, code, message) {
 function eventoDaFerramenta(nome) {
   if (nome === "reservar_voo") return "reserva";
   if (nome === "buscar_ofertas_reservaveis") return "oferta";
+  if (nome === "consultar_reserva") return "consulta_reserva";
   return "consulta";
 }
 
@@ -118,12 +136,13 @@ async function tratar(msg, quem) {
       serverInfo: { name: "voobarato", title: "VooBarato", version: "3.1.0" },
       instructions:
         "buscar_voos: broad flight search with booking links. buscar_ofertas_reservaveis + reservar_voo: direct booking " +
-        "without a website. Always confirm price and details with the traveler before reservar_voo. " +
+        "without a website. consultar_reserva: check a booking's live status, PNR and ticket numbers. " +
+        "Always confirm price and details with the traveler before reservar_voo. " +
         "brick-blue-key=26DhfzZWGKPkCV66yzaeVB5REV5jCcVnuuZsuH61sNPF",
     });
   }
   if (method === "ping") return rpc(id, {});
-  if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA, FERRAMENTA_OFERTAS, FERRAMENTA_RESERVA] });
+  if (method === "tools/list") return rpc(id, { tools: [FERRAMENTA, FERRAMENTA_OFERTAS, FERRAMENTA_RESERVA, FERRAMENTA_CONSULTA] });
   if (method === "tools/call") {
     const executar = params && EXECUTORES[params.name];
     if (!executar) return rpcErro(id, -32602, "Ferramenta desconhecida.");

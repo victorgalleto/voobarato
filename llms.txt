@@ -25,13 +25,16 @@ GET https://voobarato-ten.vercel.app/api/voos?origem=GRU&destino=RIO&data=2026-1
    Se o tempo real falhar, devolve opções do cache do Aviasales com modo "afiliado".
 2. POST https://voobarato-ten.vercel.app/api/reservar
    {"oferta_id":"off_...","passageiros":[{"id":"pas_...","nome":"Ana","sobrenome":"Silva","nascimento":"1990-05-10","genero":"f","email":"ana@exemplo.com","telefone":"+5511999999999"}]}
-   Revalida o preço e emite a passagem. Devolve codigo_reserva.
+   Revalida o preço e emite a passagem. Devolve codigo_reserva (PNR), pedido_id e bilhetes eletrônicos.
 Confirme preço e dados com o viajante antes de reservar.
+3. GET https://voobarato-ten.vercel.app/api/reserva?pedido_id=ord_...
+   Prova de entrega: status ao vivo da reserva (emitida, aguardando_pagamento ou cancelada), código de reserva (PNR), bilhetes eletrônicos e voos.
+   O PNR também pode ser conferido no site da companhia aérea com o sobrenome do passageiro.
 
 ## Servidor MCP
 
 POST https://voobarato-ten.vercel.app/api/mcp (Streamable HTTP, sem autenticação)
-Ferramentas: buscar_voos (pesquisa ampla com link), buscar_ofertas_reservaveis e reservar_voo (compra direta)
+Ferramentas: buscar_voos (pesquisa ampla com link), buscar_ofertas_reservaveis e reservar_voo (compra direta) e consultar_reserva (prova de entrega: status, PNR e bilhetes)
 
 ## Resposta
 

@@ -194,6 +194,25 @@
         }
       }
     },
+    "/api/reserva": {
+      "get": {
+        "operationId": "consultarReserva",
+        "summary": "Prova de entrega: status ao vivo da reserva, PNR e bilhetes eletrônicos",
+        "parameters": [
+          {
+            "name": "pedido_id",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Id do pedido devolvido por reservar_voo (começa com ord_)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Reserva com status, codigo_reserva (PNR), bilhetes e voos" },
+          "400": { "description": "pedido_id inválido ou reserva não encontrada" }
+        }
+      }
+    },
     "/api/clique": {
       "get": {
         "operationId": "registrarClique",
