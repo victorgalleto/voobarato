@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","rewrites":[{"destination":"/samurais","has":[{"type":"host","value":"samurais.mimeclip.com"}],"source":"/"}]}
+{"$schema":"https://openapi.vercel.sh/vercel.json","redirects":[{"destination":"/samurais","has":[{"type":"host","value":"samurais.mimeclip.com"}],"permanent":false,"source":"/"}]}
